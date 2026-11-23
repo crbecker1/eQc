@@ -1,5 +1,6 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="lucide/eraser">
-<path id="Vector" d="M13.0002 21L21.3002 12.7C22.3002 11.8 22.3002 10.3 21.3002 9.29995L15.7002 3.69995C14.8002 2.69995 13.3002 2.69995 12.3002 3.69995L2.7002 13.3C1.7002 14.2 1.7002 15.7 2.7002 16.7L7.0002 21L22 21M5 11L14 20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0A0A0A"/>
+<g id="tabler/eraser">
+<path id="Vector" d="M19 20H8.5L4.29 15.7C4.10375 15.5126 3.99921 15.2592 3.99921 14.995C3.99921 14.7308 4.10375 14.4774 4.29 14.29L14.29 4.29C14.4774 4.10375 14.7308 3.99921 14.995 3.99921C15.2592 3.99921 15.5126 4.10375 15.7 4.29L20.7 9.29C20.8863 9.47736 20.9908 9.73081 20.9908 9.995C20.9908 10.2592 20.8863 10.5126 20.7 10.7L11.5 20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0A0A0A"/>
+<path id="Vector_2" d="M18 13.3L11.7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0A0A0A"/>
 </g>
 </svg>

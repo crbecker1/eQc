@@ -6,11 +6,13 @@
 <title>eQc Draw — collaborative drawing prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Faustina:wght@600;700&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Faustina:wght@600&family=Inter:wght@300;400;500;600;700&family=Kalam:wght@400;700&family=Zilla+Slab:wght@600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#fffdf8; --card:#fffdf7; --ink:#1a1a1a; --mute:#8a8673; --accent:#ff5a36; --go:#84cc16; --line:#e5e5e5;
+    --paper:#fffdf8; --card:#fffdf7; --ink:#1a1a1a; --mute:#8a8673; --accent:#ff5a36; --line:#e5e5e5;
+    --sel:#fff3ee; --blush:#fca5a5; --nav:#f5a898; --nav-on:#ef5f00;
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
     --serif:"Faustina",Georgia,"Times New Roman",serif;
     --hand:"Kalam","Marker Felt","Chalkboard SE","Bradley Hand",cursive;
   }
@@ -19,43 +21,57 @@
     -webkit-user-select:none;user-select:none;touch-action:manipulation}
   #stage{position:absolute;left:50%;top:50%;width:834px;height:1194px;background:var(--paper);
     transform-origin:center center;overflow:hidden;border-radius:28px;box-shadow:0 20px 80px #0008}
-  .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:56px 40px 48px}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:34px 40px 48px;gap:28px}
   .screen.on{display:flex;animation:scr .28s ease-out}
   @keyframes scr{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-  h1,h2,h3,p{margin:0}
+  h1,h2,h3,h4,p{margin:0}
   .sp{flex:1}
+  button{font-family:inherit;color:inherit}
   .ic{display:inline-block;width:24px;height:24px;flex:none}
   .ic svg{display:block;width:100%;height:100%}
 
   /* logo (snail + wordmark) */
   .logo{display:flex;align-items:center;gap:7px;--k:1}
   .logo img{width:calc(84px*var(--k));height:auto;display:block}
-  .logo .wm{display:flex;flex-direction:column;align-items:center;line-height:1}
-  .logo .wm b{font-family:var(--serif);font-weight:700;font-size:calc(44px*var(--k));letter-spacing:0}
-  .logo .wm span{font-family:var(--sans);font-weight:700;font-size:calc(16px*var(--k));color:#262626;margin-top:calc(2px*var(--k))}
+  .logo .wm{display:flex;flex-direction:column;align-items:center;width:calc(84px*var(--k))}
+  .logo .wm b{font-family:var(--slab);font-weight:600;font-size:calc(44px*var(--k));line-height:1;margin-bottom:calc(-4px*var(--k))}
+  .logo .wm span{font-family:var(--sans);font-weight:300;font-size:calc(18px*var(--k));line-height:1.25;color:#262626}
   .logo.stack{flex-direction:column;gap:0}
-  .logo.stack .wm{margin-top:12px}
-  .logo.stack .wm span{margin-top:6px}
+  .logo.stack img{margin-bottom:calc(-8px*var(--k))}
 
   /* buttons */
-  .btn{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.1;padding:12px 40px;background:var(--go);color:var(--ink);
-    border:4px solid var(--ink);border-radius:60px;cursor:pointer;box-shadow:6px 6px 0 var(--ink);display:inline-flex;align-items:center;gap:12px;
-    transition:transform .08s,box-shadow .08s}
-  .btn .ic{width:36px;height:36px}
-  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+  .btn{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1;height:85px;padding:0 44px;background:var(--accent);color:var(--ink);
+    border:4px solid var(--ink);border-radius:32px;cursor:pointer;box-shadow:0 6px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .08s,box-shadow .08s;flex:none;white-space:nowrap}
+  .btn .ic{width:48px;height:48px}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
   .btn[disabled]{opacity:.35;pointer-events:none}
-  .pill{font-family:var(--sans);font-weight:500;font-size:16px;padding:8px 24px;background:var(--card);color:var(--ink);border:3px solid var(--ink);
-    border-radius:60px;cursor:pointer;box-shadow:6px 6px 0 var(--ink);display:inline-flex;align-items:center;gap:8px;transition:transform .08s,box-shadow .08s}
-  .pill:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+  .pill{font-family:var(--sans);font-weight:500;font-size:16px;line-height:28px;height:50px;padding:0 24px;background:var(--card);color:var(--ink);border:3px solid var(--ink);
+    border-radius:60px;cursor:pointer;box-shadow:0 6px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s;white-space:nowrap}
+  .pill:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
   .pill.acc{background:var(--accent)}
   .pill.lg{font-size:18px}
+  .pill.sel{background:var(--ink);color:#fff}
   .chip{border:3px solid var(--ink);border-radius:30px;padding:6px 22px;font-size:16px;font-weight:500;background:var(--card)}
   .topbar{display:flex;width:100%;align-items:center;justify-content:space-between}
+  .menu{width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;display:block;flex:none}
+  .menu .ic{width:40px;height:40px}
+
+  /* header used on menu-reachable screens */
+  .hdr{display:flex;width:100%;align-items:center;justify-content:space-between;flex:none}
+  .hdr .ttl{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:36px;line-height:40px;white-space:nowrap}
+  .hdr .ttl .ic{width:46px;height:46px}
+  .hdr .ttl.slab{font-family:var(--slab);font-weight:600;font-size:40px}
+  .hdr .ghost{width:40px;height:40px;flex:none}
+  .tbar{width:100%;height:12px;border:3px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden;flex:none}
+  .tbar i{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;transition:transform 1s linear}
+  .tbar.low i{background:#d6232a}
 
   /* login */
   #s-login{padding-top:110px;gap:0;text-align:center}
   #s-login .logo{--k:2.55}
-  .tagline{font-weight:600;font-size:20px;color:var(--mute);margin-top:34px}
+  .tagline{font-weight:600;font-size:20px;line-height:28px;color:var(--mute)}
+  #s-login .tagline{margin-top:34px}
   .lcard{width:382px;margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 1px 3px #0001,0 1px 2px #0001;text-align:left}
   .lcard h2{font-size:20px;font-weight:500;text-align:center}
   .lcard .sub{font-size:14px;color:#737373;text-align:center;margin:6px 0 24px}
@@ -69,123 +85,177 @@
   .lcard input:focus{border-color:var(--ink)}
   .lcard .field{margin:0 14px 18px}
   .lcard .forgot{display:block;text-align:right;font-size:14px;margin:8px 14px 0 0}
-  .lcard .btn{width:100%;justify-content:center;font-size:30px;padding:8px 20px;margin-top:20px}
+  .lcard .btn{width:100%;font-size:36px;height:60px;margin-top:20px}
+  .lcard .btn .ic{width:36px;height:36px}
   .lcard .su{text-align:center;font-size:14px;margin-top:20px}
   .lcard .su u,.legal u{text-underline-offset:3px;cursor:pointer}
   .legal{font-size:12px;color:#737373;margin-top:24px;max-width:230px;line-height:16px}
 
   /* splash */
-  #s-splash{justify-content:center;gap:26px;text-align:center;padding-top:36px}
-  #s-splash .logo{--k:4}
-  #s-splash .logo.stack .wm b{font-size:130px}
-  #s-splash .logo.stack .wm span{font-size:56px;margin-top:2px}
-  #s-splash .tagline{margin:0}
-  .steps{font-size:34px;font-weight:500;line-height:72px;text-align:left;border:4px solid var(--ink);border-radius:24px;padding:24px 46px;background:var(--card);min-width:460px}
-  .steps b{color:var(--accent);font-weight:500;margin-right:14px}
-  .tag{color:var(--mute);font-size:20px;font-weight:600}
+  #s-splash{justify-content:center;gap:30px;text-align:center}
+  #s-splash .menu{position:absolute;top:28px;right:40px}
+  #s-splash .logo{--k:3.53;margin-top:-10px}
+  #s-splash .tagline{margin-top:0}
+  .steps{font-size:36px;line-height:40px;font-weight:500;text-align:left;border:4px solid var(--ink);border-radius:22px;padding:32px 44px;background:var(--card);
+    display:flex;flex-direction:column;gap:32px;min-width:320px}
+  .steps b{color:var(--accent);font-weight:600;margin-right:14px}
+  .tag{color:var(--mute);font-size:20px;line-height:28px;font-weight:600}
 
   /* theme */
-  #s-theme{gap:0}
-  .dots{display:flex;gap:12px;margin:28px 0 28px}
-  .dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}
-  .dots i.on{background:var(--ink)}
+  #s-theme{gap:28px}
   .carousel{display:flex;align-items:center;gap:20px;width:100%;flex:1;min-height:0}
   .arrow{width:84px;height:84px;border:4px solid var(--ink);border-radius:50%;background:var(--card);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
-  .arrow .ic{width:40px;height:40px}
+  .arrow .ic{width:48px;height:48px}
   .arrow:active{background:var(--accent)}
-  .tcard{flex:1;height:100%;border:4px solid var(--ink);border-radius:30px;background:var(--card);padding:40px 36px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .tcard{flex:1;height:100%;border:5px solid var(--ink);border-radius:28px;background:var(--card);padding:36px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;min-width:0}
   .tcard .art{width:300px;height:300px;flex:none}
-  .tcard h2{font-family:var(--serif);font-weight:600;font-size:60px;line-height:1.35;margin-top:24px;max-width:300px}
-  .tcard .pr{margin-top:26px;font-family:var(--hand);font-size:28px;line-height:47px;color:var(--mute)}
-  .tcard .pr b{color:var(--ink);font-weight:700}
-  #thGo{margin-top:28px}
+  .tcard h2{font-family:var(--serif);font-weight:600;font-size:64px;line-height:1.18}
+  .tcard .pr{font-size:24px;line-height:32px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+  .tcard .pr b{color:var(--ink);font-weight:700;margin-right:8px}
+  .tcard .pick{font-weight:600;font-size:20px;line-height:28px;color:var(--ink)}
+  .times{display:flex;gap:24px}
+  .times .pill{width:101px;padding:0}
+  .dots{display:flex;gap:12px;flex:none}
+  .dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}
+  .dots i.on{background:var(--ink)}
   .art .fig,.art img{width:100%;height:100%;display:block}
 
   /* draw */
   #s-draw{padding-top:36px;padding-bottom:36px;gap:14px}
   .timer{font-family:var(--hand);font-size:38px;font-weight:700;min-width:100px;text-align:center}
   .timer.low{color:#d6232a}
-  .tbar{width:100%;height:12px;border:3px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden;flex:none}
-  .tbar i{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;transition:transform 1s linear}
-  .tbar.low i{background:#d6232a}
   .brief{display:flex;align-items:center;gap:40px;width:742px;min-height:120px;flex:none}
   .brief .th{display:flex;align-items:center;flex:none}
   .brief .art{width:101px;height:101px;margin-right:-10px}
   .brief .nm{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.3;text-align:center;width:101px}
   .prompt{font-size:20px;font-weight:500;line-height:28px;flex:1}
-  .prompt b{font-weight:600}
   .padwrap{position:relative;width:760px;height:500px;background:#fff;border:4px solid var(--ink);border-radius:8px;
-    box-shadow:6px 6px 0 var(--ink);flex:none;margin-top:12px}
+    box-shadow:0 6px 0 var(--ink);flex:none;margin-top:12px}
   .padwrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none}
   #hintCv{pointer-events:none;opacity:.55}
   .guide{position:absolute;left:0;right:0;border-top:3px dashed var(--accent);pointer-events:none}
   .guide.bottom{bottom:56px}
   .guide.top{top:56px}
   .guide span{position:absolute;right:8px;font-family:var(--hand);font-size:17px;line-height:1.35;color:var(--accent);background:var(--paper);
-    border:2px solid var(--accent);border-radius:12px;padding:0 12px;white-space:nowrap}
-  .guide.bottom span{top:5px}
-  .guide.top span{top:5px}
-  .tools{display:flex;justify-content:center;gap:14px;width:760px;margin-top:20px}
+    border:2px solid var(--accent);border-radius:12px;padding:0 12px;white-space:nowrap;top:5px}
+  .tools{display:flex;justify-content:space-between;width:760px;margin-top:20px}
   .col{display:flex;flex-direction:column;gap:16px}
-  .col h4{margin:0;font-weight:500;font-size:16px;line-height:24px;color:#000}
-  .sep{width:4px;height:219px;background:var(--mute);flex:none}
+  .col h4{margin:0;font-weight:500;font-size:16px;line-height:24px;color:#000;white-space:nowrap}
+  .sep{width:4px;height:336px;background:var(--mute);flex:none;margin-top:-4px}
   .tool{font-family:var(--sans);font-weight:500;font-size:16px;line-height:24px;display:flex;align-items:center;gap:4px;width:120px;
     border:3px solid var(--ink);background:var(--card);color:var(--ink);border-radius:18px;padding:10px 18px;cursor:pointer}
-  .col.dr .tool{width:144px}
+  .col.dr{width:125px}
+  .col.dr .tool{width:125px}
   .tool.sel{background:var(--ink);color:#fff}
   .tool:active{transform:scale(.96)}
+  .col.sz{width:140px;gap:8px}
+  .col.sz h4:not(:first-child){margin-top:8px}
   .szrow{display:flex;gap:14px}
-  .sz{width:60px;height:60px;border:3px solid var(--ink);background:var(--card);border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
-  .sz i{display:block;border-radius:50%;background:currentColor}
-  .sz.sel{background:var(--ink);color:#fff}
-  .colors{display:grid;grid-template-rows:repeat(4,60px);grid-auto-flow:column;gap:12px}
-  .colors button{width:60px;height:60px;border-radius:50%;border:4px solid var(--ink);cursor:pointer;padding:0}
-  .colors button.sel{outline:5px solid var(--accent);outline-offset:3px}
+  .sq{width:60px;height:60px;border:3px solid var(--ink);background:var(--card);border-radius:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
+  .sq i{display:block;background:currentColor}
+  .sq.dot i{border-radius:50%}
+  .sq.rnd i{width:29px;height:15px;border-radius:800px}
+  .sq.flat i{width:31px;height:13px}
+  .sq.sel{background:var(--ink);color:#fffdf8}
+  .col.pal{width:242px;gap:8px;align-items:center}
+  .colors{display:grid;grid-template-columns:repeat(4,54px);gap:6px}
+  .colors button{width:54px;height:54px;border-radius:50%;border:4px solid var(--ink);cursor:pointer;padding:0}
+  .colors button.sel{outline:5px solid var(--accent);outline-offset:-1px}
 
   /* send */
   #s-send{gap:0}
+  #s-send .topbar{margin-top:22px}
   .thhead{display:flex;align-items:center;gap:0;margin-top:26px}
   .thhead .art{width:148px;height:148px}
-  .thhead .nm{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.25;width:148px;text-align:center}
-  #s-send h2{font-size:48px;font-weight:700;margin-top:26px}
+  .thhead .nm{font-family:var(--slab);font-weight:600;font-size:36px;line-height:1.25;width:148px;text-align:center}
+  #s-send h2{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1.2;margin-top:24px}
   .note{color:var(--mute);font-size:18px;font-weight:600;text-align:center;max-width:640px}
-  #s-send .note{margin-top:24px}
+  #s-send .note{margin-top:22px}
   .addrow{display:flex;gap:12px;width:634px;align-items:center;margin-top:26px}
   .addrow input{flex:1;height:64px;font-family:var(--hand);font-size:32px;border:4px solid var(--ink);border-radius:16px;padding:0 20px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;outline:none;min-width:0}
   .addrow input::placeholder{color:var(--mute)}
-  .addrow .pill{box-shadow:4px 4px 0 var(--ink)}
-  .list{width:640px;display:flex;flex-direction:column;gap:18px;margin-top:26px}
-  .friend{display:flex;align-items:center;gap:22px;border:4px solid var(--ink);border-radius:22px;background:var(--card);padding:0 26px;height:108px;font-size:32px;cursor:pointer}
-  .friend .av{width:66px;height:66px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;background:#fff;flex:none}
-  .friend .nm{flex:1;font-weight:400}
-  .friend .ord{min-width:70px;text-align:right;font-size:32px;color:var(--accent)}
-  .friend.sel{background:#fff1ed;box-shadow:6px 6px 0 var(--ink)}
+  .addrow .pill{box-shadow:0 6px 0 var(--ink);height:50px}
+  .list{width:640px;display:flex;flex-direction:column;gap:18px;margin-top:26px;overflow-y:auto;padding:0 8px 8px 0;margin-right:-8px}
+  .friend{display:flex;align-items:center;gap:22px;border:4px solid var(--ink);border-radius:22px;background:var(--card);padding:0 26px;height:100px;flex:none;font-size:30px;line-height:36px;font-weight:500;cursor:pointer}
+  .friend .av{width:68px;height:68px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1;font-weight:700;background:#fff;flex:none}
+  .friend .nm{flex:1}
+  .friend .ord{min-width:70px;text-align:right;color:var(--accent)}
+  .friend.sel{background:var(--sel);box-shadow:6px 6px 0 var(--ink)}
+  .friend.ro{cursor:default}
 
   /* pass */
   #s-pass{gap:0;text-align:center}
-  .notif{width:640px;margin-top:28px;border:4px solid var(--ink);border-radius:22px;background:var(--card);padding:28px 30px 32px;font-size:36px;font-weight:700;line-height:44px}
+  #s-pass .topbar{margin-top:22px}
+  .notif{width:640px;margin-top:28px;border:4px solid var(--ink);border-radius:22px;background:var(--card);padding:26px 30px 28px}
   .notif small{display:block;color:var(--mute);font-size:20px;font-weight:400;line-height:28px;margin-bottom:6px}
+  .notif div{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1.2}
   .peek{border:4px solid var(--ink);background:#fff;border-radius:10px;overflow:hidden;width:380px;margin-top:28px}
   .peek canvas{display:block;width:100%}
   .ovals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:554px;margin-top:28px}
   .ovals i{display:block;height:130px;border:4px solid var(--ink);border-radius:50%;background-color:#fff;background-repeat:no-repeat;background-position:center;background-size:auto 94%}
   .ovals i.new{background-color:var(--accent);animation:pulse 1.2s infinite}
   @keyframes pulse{50%{transform:scale(1.06)}}
-  #s-pass .note{margin-top:26px;max-width:560px;font-weight:500;font-size:20px;line-height:28px}
+  #s-pass .note{margin-top:26px;max-width:560px;font-weight:500;font-size:18px;line-height:26px}
   #startBtn,#passGo{animation:pulse 1.8s infinite}
 
   /* reveal */
-  #s-reveal{gap:0;padding-top:36px;padding-bottom:36px}
-  #s-reveal h2{font-family:var(--hand);font-size:64px;font-weight:700;line-height:1.35;margin-top:4px}
-  .rev{perspective:1600px;display:flex;flex-direction:column;align-items:center;background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);margin-top:10px}
+  #s-reveal{gap:0;padding-bottom:28px}
+  #s-reveal .tbar{margin-top:28px}
+  #s-reveal h2{font-family:var(--slab);font-weight:600;font-size:32px;line-height:1.3;margin-top:8px}
+  .rev{perspective:1600px;display:flex;flex-direction:column;align-items:center;background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);margin-top:12px}
   .rev .pn{background-repeat:no-repeat;transform-origin:top center;backface-visibility:hidden;opacity:0}
   .rev.go .pn{animation:unfold .8s cubic-bezier(.2,.9,.3,1.1) forwards}
   .rev.go .pn:nth-child(1){animation-delay:.1s}
   .rev.go .pn:nth-child(2){animation-delay:.8s}
   .rev.go .pn:nth-child(3){animation-delay:1.5s}
   @keyframes unfold{from{transform:rotateX(-100deg);opacity:1}to{transform:rotateX(0);opacity:1}}
-  .credits{font-size:32px;font-weight:700;text-align:center;margin-top:22px}
-  .row{display:flex;gap:22px;margin-top:16px}
+  .credits{font-size:28px;line-height:36px;font-weight:700;text-align:center;margin-top:22px}
+  .row{display:flex;gap:22px;margin-top:14px}
+
+  /* profile */
+  #s-profile{background:var(--blush)}
+  .avatar{width:147px;height:147px;border-radius:50%;border:8.6px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:130px;line-height:1;flex:none;align-self:flex-start}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:28px 28px;width:100%}
+  .form label{display:block;font-size:14px;font-weight:500;line-height:20px;margin-bottom:16px;color:#0a0a0a}
+  .form input{width:320px;max-width:100%;height:32px;border:1px solid var(--line);border-radius:9999px;background:#fff;padding:0 10px;font:400 14px var(--sans);color:#0a0a0a;
+    -webkit-user-select:text;user-select:text;outline:none}
+  .form input:focus{border-color:var(--ink)}
+
+  /* friends + my eQc's */
+  #s-friends .list{margin:0;gap:8px;flex:1;min-height:0}
+  #s-friends .friend{height:100px}
+  .egrid{display:grid;grid-template-columns:repeat(4,177px);gap:16px 20px;width:100%;justify-content:space-between;flex:1;min-height:0;overflow-y:auto;align-content:start}
+  .ecard{display:flex;flex-direction:column;gap:4px;font-weight:300;font-size:14px;line-height:20px;text-align:left}
+  .ecard .fr{height:226px;background:#fff center/contain no-repeat;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .acts{display:flex;gap:16px;width:718px;align-items:center;flex:none}
+  .acts .btn,.acts .pill{flex:1;height:85px}
+  .acts .pill{font-size:18px}
+  .acts .btn{font-size:44px}
+
+  /* nav drawer */
+  #nav{position:absolute;inset:0;z-index:20;pointer-events:none}
+  #nav .scrim{position:absolute;inset:0;background:transparent;pointer-events:none}
+  #nav.open{pointer-events:auto}
+  #nav .panel{position:absolute;top:0;right:0;width:463px;height:100%;background:var(--nav);box-shadow:-12px 0 0 #000;padding:9px 0 9px 16px;
+    display:flex;flex-direction:column;justify-content:space-between;transform:translateX(110%);transition:transform .25s ease-out}
+  #nav.open .panel{transform:none}
+  #nav .list2{display:flex;flex-direction:column;gap:24px}
+  #nav .x{width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer}
+  #nav .x .ic{width:60px;height:60px}
+  .ni{display:flex;align-items:center;gap:22px;width:100%;background:var(--card);border:4px solid var(--ink);border-radius:22px 0 0 22px;padding:16px 26px;cursor:pointer;
+    font:500 30px/36px var(--sans);text-align:left;color:var(--ink)}
+  .ni .ic{width:46px;height:46px}
+  .ni span{flex:1}
+  .ni em{font-style:normal;color:var(--accent)}
+  .ni.on{background:var(--nav-on)}
+  #nav .foot{padding-bottom:0;position:relative;height:170px}
+  #nav .foot .ni{position:absolute;left:4px;top:0;width:calc(100% - 4px)}
+  #nav .foot p{position:absolute;right:0;top:114px;width:355px;text-align:right;font-weight:300;font-size:16px;line-height:24px;color:var(--mute)}
+
+  #toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:500;font-size:18px;padding:12px 22px;border-radius:30px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30;white-space:nowrap}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -212,27 +282,29 @@
 
   <!-- 1. ONBOARDING -->
   <section class="screen" id="s-splash">
+    <button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button>
     <div class="logo stack" data-logo></div>
     <p class="tagline">A collaborative drawing game for creating together and</p>
     <div class="steps">
       <div><b>1</b>Choose a theme</div>
-      <div><b>2</b>Invite friends</div>
-      <div><b>3</b>Draw your creation</div>
+      <div><b>2</b>Draw your creation</div>
+      <div><b>3</b>Invite friends</div>
       <div><b>4</b>Reveal &amp; post</div>
     </div>
     <p class="tag">draw a head · pass it on · draw the body · pass it on · legs · ta-da</p>
-    <button class="btn" id="startBtn">Get Drawing<i class="ic" data-i="arrow"></i></button>
+    <button class="btn" id="startBtn">Draw<i class="ic" data-i="arrow"></i></button>
   </section>
 
   <!-- 2. THEME -->
   <section class="screen" id="s-theme">
-    <div class="topbar"><div class="logo" data-logo></div><span class="chip">choose a theme</span></div>
-    <div class="dots" id="thDots"></div>
+    <div class="hdr"><div class="logo" data-logo></div><div class="ttl">Choose a theme</div><button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button></div>
+    <div class="tbar"><i></i></div>
     <div class="carousel">
       <button class="arrow" id="thPrev" aria-label="previous"><i class="ic" data-i="chevL"></i></button>
       <div class="tcard" id="thCard"></div>
       <button class="arrow" id="thNext" aria-label="next"><i class="ic" data-i="chevR"></i></button>
     </div>
+    <div class="dots" id="thDots"></div>
     <button class="btn" id="thGo">Draw<i class="ic" data-i="arrow"></i></button>
   </section>
 
@@ -242,7 +314,7 @@
       <div class="logo" data-logo></div>
       <span class="chip" id="drPhase">HEAD 1/3</span>
       <span class="timer" id="drTimer">1:30</span>
-      <button class="pill acc lg" id="drDone">DONE<i class="ic" data-i="done"></i></button>
+      <button class="pill acc lg" id="drDone" style="height:auto;padding:8px 24px">DONE<i class="ic" data-i="done"></i></button>
     </div>
     <div class="tbar" id="tbar"><i id="tfill"></i></div>
     <div class="brief">
@@ -263,12 +335,16 @@
         <button class="tool" data-tool="brush"><i class="ic" data-i="brush"></i>Brush</button>
       </div>
       <div class="sep"></div>
-      <div class="col">
+      <div class="col sz">
         <h4>Size</h4>
-        <div class="szrow" id="szRow">
-          <button class="sz" data-size="0"><i style="width:6px;height:6px"></i></button>
-          <button class="sz sel" data-size="1"><i style="width:12px;height:12px"></i></button>
-          <button class="sz" data-size="2"><i style="width:22px;height:22px"></i></button>
+        <div class="szrow">
+          <button class="sq dot" data-size="0" aria-label="small"><i style="width:6px;height:6px"></i></button>
+          <button class="sq dot sel" data-size="1" aria-label="large"><i style="width:12px;height:12px"></i></button>
+        </div>
+        <h4>Line Type</h4>
+        <div class="szrow">
+          <button class="sq rnd" data-cap="round" aria-label="round line"><i></i></button>
+          <button class="sq flat sel" data-cap="butt" aria-label="flat line"><i></i></button>
         </div>
       </div>
       <div class="sep"></div>
@@ -279,8 +355,8 @@
         <button class="tool" id="clearBtn"><i class="ic" data-i="clear"></i>Clear</button>
       </div>
       <div class="sep"></div>
-      <div class="col">
-        <h4>Colors</h4>
+      <div class="col pal">
+        <h4>Color Palette</h4>
         <div class="colors" id="colors"></div>
       </div>
     </div>
@@ -311,7 +387,8 @@
 
   <!-- 6. REVEAL -->
   <section class="screen" id="s-reveal">
-    <div class="logo" data-logo></div>
+    <div class="hdr"><div class="logo" data-logo></div><div class="ttl slab">Your Exquisite Corpse</div><button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button></div>
+    <div class="tbar"><i></i></div>
     <h2>ta-da!</h2>
     <div class="rev" id="rev"></div>
     <p class="credits" id="credits"></p>
@@ -320,33 +397,89 @@
       <button class="pill acc lg" id="againBtn"><i class="ic" data-i="repeat" style="width:20px;height:20px"></i>PLAY AGAIN</button>
     </div>
   </section>
+
+  <!-- 8. PROFILE -->
+  <section class="screen" id="s-profile">
+    <div class="hdr"><div class="logo" data-logo></div><div class="ttl"><i class="ic" data-i="user"></i>Profile</div><button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button></div>
+    <div class="tbar"><i></i></div>
+    <div class="avatar" id="profAv">C</div>
+    <div class="form">
+      <div><label for="pName">Name</label><input id="pName" placeholder="Name" autocomplete="off"></div>
+      <div><label for="pLast">Last Name</label><input id="pLast" placeholder="Last name" autocomplete="off"></div>
+      <div><label for="pMail">Email</label><input id="pMail" type="email" placeholder="m@example.com" autocomplete="off"></div>
+      <div><label for="pAge">Age</label><input id="pAge" inputmode="numeric" placeholder="Age" autocomplete="off"></div>
+      <div><label for="pPass">Password</label><input id="pPass" type="password" placeholder="Password" autocomplete="off"></div>
+      <div><label for="pAge2">Age</label><input id="pAge2" inputmode="numeric" placeholder="Age" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <!-- 9. MY FRIENDS -->
+  <section class="screen" id="s-friends">
+    <div class="hdr"><div class="logo" data-logo></div><div class="ttl"><i class="ic" data-i="friends"></i>My Friends</div><button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button></div>
+    <div class="tbar"><i></i></div>
+    <div class="list" id="friendsList"></div>
+    <div class="acts">
+      <button class="btn" data-toast="Invite link copied">Invite<i class="ic" data-i="arrow"></i></button>
+      <button class="pill" data-toast="Shared to Facebook">Facebook</button>
+      <button class="pill" data-toast="Shared to Instagram">Instagram</button>
+    </div>
+  </section>
+
+  <!-- 9. MY eQc's -->
+  <section class="screen" id="s-eqcs">
+    <div class="hdr"><div class="logo" data-logo></div><div class="ttl"><i class="ic" data-i="bookshelf"></i>My eQc’s</div><button class="menu" data-menu aria-label="Menu"><i class="ic" data-i="menu"></i></button></div>
+    <div class="tbar"><i></i></div>
+    <div class="egrid" id="egrid"></div>
+    <div class="acts">
+      <button class="btn" data-toast="Invite link copied">Invite<i class="ic" data-i="arrow"></i></button>
+      <button class="pill" data-toast="Shared to Facebook">Facebook</button>
+      <button class="pill" data-toast="Shared to Instagram">Instagram</button>
+    </div>
+  </section>
+
+  <!-- NAV DRAWER -->
+  <div id="nav" aria-hidden="true">
+    <div class="scrim" id="navScrim"></div>
+    <nav class="panel">
+      <div class="list2">
+        <button class="x" id="navX" aria-label="Close menu"><i class="ic" data-i="close"></i></button>
+        <button class="ni" data-nav="s-splash"><i class="ic" data-i="home"></i><span>eQc Draw</span></button>
+        <button class="ni" data-nav="s-profile"><i class="ic" data-i="user"></i><span>Profile</span></button>
+        <button class="ni" data-nav="s-friends"><i class="ic" data-i="friends"></i><span>My Friends</span><em id="navFriends">0</em></button>
+        <button class="ni" data-nav="s-eqcs"><i class="ic" data-i="bookshelf"></i><span>My eQc's</span><em id="navEqcs">0</em></button>
+      </div>
+      <div class="foot">
+        <button class="ni" data-toast="Settings are not in the prototype yet"><i class="ic" data-i="settings"></i><span>Setting</span></button>
+        <p>eQc Draw: A collaborative drawing game by<br>Chris R. Becker ®2026</p>
+      </div>
+    </nav>
+  </div>
+  <div id="toast"></div>
 </div>
 
 <script>
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const ICONS = {"pencil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"pencil-remix/pencil\"> <mask id=\"pencil-stroke0_0_145\" fill=\"white\"> <path d=\"M15.7279 9.57627L14.3137 8.16206L5 17.4758V18.89H6.41421L15.7279 9.57627ZM17.1421 8.16206L18.5563 6.74785L17.1421 5.33363L15.7279 6.74785L17.1421 8.16206ZM7.24264 20.89H3V16.6473L16.435 3.21231C16.8256 2.82179 17.4587 2.82179 17.8492 3.21231L20.6777 6.04074C21.0682 6.43126 21.0682 7.06443 20.6777 7.45495L7.24264 20.89Z\"/> </mask> <path id=\"pencil-Vector\" d=\"M15.7279 9.57627L14.3137 8.16206L5 17.4758V18.89H6.41421L15.7279 9.57627ZM17.1421 8.16206L18.5563 6.74785L17.1421 5.33363L15.7279 6.74785L17.1421 8.16206ZM7.24264 20.89H3V16.6473L16.435 3.21231C16.8256 2.82179 17.4587 2.82179 17.8492 3.21231L20.6777 6.04074C21.0682 6.43126 21.0682 7.06443 20.6777 7.45495L7.24264 20.89Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#pencil-stroke0_0_145)\"/> </g> </svg>", "marker": "<svg viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"marker-elements\"> <path id=\"marker-Vector 4462\" d=\"M1.00001 19L1.8909 18.8727C3.24601 18.6791 3.92358 18.5823 4.52492 18.2817C5.12626 17.981 5.61023 17.497 6.57817 16.5291L18.0899 5.01735C18.5135 4.59379 18.7253 4.38201 18.8385 4.15356C19.0539 3.71889 19.0539 3.20856 18.8385 2.77389C18.7253 2.54543 18.5135 2.33365 18.0899 1.91009C17.6664 1.48654 17.4546 1.27476 17.2261 1.16155C16.7915 0.946151 16.2811 0.946151 15.8465 1.16155C15.618 1.27476 15.4062 1.48654 14.9827 1.91009L3.47092 13.4218C2.50297 14.3898 2.019 14.8738 1.71833 15.4751C1.41766 16.0764 1.32087 16.754 1.12728 18.1091L1.00001 19Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"marker-Vector 4463\" d=\"M4.00001 13L7.00001 16M6.50001 10.5L9.50001 13.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "brush": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"brush-lucide/paintbrush-vertical\"> <path id=\"brush-Vector\" d=\"M10 2V4M14 2V6M18 12V3C18 2.73478 17.8946 2.48043 17.7071 2.29289C17.5196 2.10536 17.2652 2 17 2H7C6.73478 2 6.48043 2.10536 6.29289 2.29289C6.10536 2.48043 6 2.73478 6 3V12M18 12H6M18 12C18.2652 12 18.5196 12.1054 18.7071 12.2929C18.8946 12.4804 19 12.7348 19 13V14C19 14.5304 18.7893 15.0391 18.4142 15.4142C18.0391 15.7893 17.5304 16 17 16H15C14.7348 16 14.4804 16.1054 14.2929 16.2929C14.1054 16.4804 14 16.7348 14 17V19.9C14 20.4304 13.7893 20.9391 13.4142 21.3142C13.0391 21.6893 12.5304 21.9 12 21.9C11.4696 21.9 10.9609 21.6893 10.5858 21.3142C10.2107 20.9391 10 20.4304 10 19.9V17C10 16.7348 9.89464 16.4804 9.70711 16.2929C9.51957 16.1054 9.26522 16 9 16H7C6.46957 16 5.96086 15.7893 5.58579 15.4142C5.21071 15.0391 5 14.5304 5 14V13C5 12.7348 5.10536 12.4804 5.29289 12.2929C5.48043 12.1054 5.73478 12 6 12\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "eraser": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"eraser-lucide/eraser\"> <path id=\"eraser-Vector\" d=\"M13.0002 21L21.3002 12.7C22.3002 11.8 22.3002 10.3 21.3002 9.29995L15.7002 3.69995C14.8002 2.69995 13.3002 2.69995 12.3002 3.69995L2.7002 13.3C1.7002 14.2 1.7002 15.7 2.7002 16.7L7.0002 21L22 21M5 11L14 20\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "undo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"undo-lucide/undo-2\"> <path id=\"undo-Vector\" d=\"M9 4L4 9L9 14M4 9H14.5C15.2223 9 15.9375 9.14226 16.6048 9.41866C17.272 9.69506 17.8784 10.1002 18.3891 10.6109C18.8998 11.1216 19.3049 11.728 19.5813 12.3952C19.8577 13.0625 20 13.7777 20 14.5C20 15.2223 19.8577 15.9375 19.5813 16.6048C19.3049 17.272 18.8998 17.8784 18.3891 18.3891C17.8784 18.8998 17.272 19.3049 16.6048 19.5813C15.9375 19.8577 15.2223 20 14.5 20H11\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "clear": "<svg viewBox=\"0 0 18 22\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"clear-elements\"> <path id=\"clear-Vector 9260\" d=\"M14 6C14 3.64298 14 2.46447 13.2678 1.73224C12.5355 1 11.357 1 9 1H6C3.64298 1 2.46447 1 1.73224 1.73224C1 2.46447 1 3.64298 1 6V16C1 18.357 1 19.5355 1.73224 20.2678C2.46447 21 3.64298 21 6 21H9C11.357 21 12.5355 21 13.2678 20.2678C14 19.5355 14 18.357 14 16\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"clear-Vector 9587\" d=\"M5.5 1H9.5L9 2H6L5.5 1Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"clear-Vector 9597\" d=\"M11 8L17 14M17 8L11 14\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "done": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"done-remix/arrow-right-up-box\"> <mask id=\"done-stroke0_0_93\" fill=\"white\"> <path d=\"M20 3H4C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H20C20.5523 21 21 20.5523 21 20V4C21 3.44772 20.5523 3 20 3ZM5 19V5H19V19H5ZM16 8V16H14V11.4142L8.70711 16.7071L7.29289 15.2929L12.5858 10H8V8H16Z\"/> </mask> <path id=\"done-Vector\" d=\"M20 3H4C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H20C20.5523 21 21 20.5523 21 20V4C21 3.44772 20.5523 3 20 3ZM5 19V5H19V19H5ZM16 8V16H14V11.4142L8.70711 16.7071L7.29289 15.2929L12.5858 10H8V8H16Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#done-stroke0_0_93)\"/> </g> </svg>", "arrow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.4\"><path d=\"M4 12h16M13 5l7 7-7 7\"/></svg>", "chevL": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.6\"><path d=\"M15 5l-7 7 7 7\"/></svg>", "chevR": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.6\"><path d=\"M9 5l7 7-7 7\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>", "download": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/></svg>", "repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/></svg>", "apple": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z\"/></svg>", "google": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.5 8.5A8 8 0 1 0 20 12h-8\"/></svg>"};
+  const ICONS = {"pencil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"pencil-remix/pencil\"> <path fill=\"currentColor\" fill-rule=\"evenodd\" id=\"pencil-Vector\" d=\"M15.7279 9.57627L14.3137 8.16206L5 17.4758V18.89H6.41421L15.7279 9.57627ZM17.1421 8.16206L18.5563 6.74785L17.1421 5.33363L15.7279 6.74785L17.1421 8.16206ZM7.24264 20.89H3V16.6473L16.435 3.21231C16.8256 2.82179 17.4587 2.82179 17.8492 3.21231L20.6777 6.04074C21.0682 6.43126 21.0682 7.06443 20.6777 7.45495L7.24264 20.89Z\"/> </g> </svg>", "marker": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"marker-remix/mark-pen\"> <path fill=\"currentColor\" fill-rule=\"evenodd\" id=\"marker-Vector\" d=\"M15.2427 4.5115L8.50547 11.2487L7.79836 13.37L6.7574 14.411L9.58583 17.2394L10.6268 16.1985L12.7481 15.4914L19.4853 8.75414L15.2427 4.5115ZM21.6066 8.04704C21.9972 8.43756 21.9972 9.07073 21.6066 9.46125L13.8285 17.2394L11.7071 17.9465L10.2929 19.3607C9.90241 19.7513 9.26925 19.7513 8.87872 19.3607L4.63608 15.1181C4.24556 14.7276 4.24556 14.0944 4.63608 13.7039L6.0503 12.2897L6.7574 10.1684L14.5356 2.39018C14.9261 1.99966 15.5593 1.99966 15.9498 2.39018L21.6066 8.04704ZM15.2427 7.33993L16.6569 8.75414L11.7071 13.7039L10.2929 12.2897L15.2427 7.33993ZM4.28253 16.8859L7.11096 19.7143L5.69674 21.1285L1.4541 19.7143L4.28253 16.8859Z\"/> </g> </svg>", "brush": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"brush-lucide/paintbrush\"> <path id=\"brush-Vector\" d=\"M14.6219 17.8969L3.94189 14.9839M8.99992 8C7.19592 10.71 5.02992 11.46 2.41692 11.948C2.33024 11.9638 2.24918 12.002 2.18173 12.0587C2.11428 12.1154 2.06277 12.1887 2.03229 12.2713C2.0018 12.354 1.99339 12.4432 2.00788 12.5301C2.02237 12.617 2.05926 12.6987 2.11492 12.767L9.43492 21.65C9.5836 21.8079 9.77959 21.9132 9.99333 21.95C10.2071 21.9868 10.427 21.9531 10.6199 21.854C12.7349 20.405 15.9999 16.792 15.9999 15M18.3759 2.62198C18.573 2.42486 18.807 2.26851 19.0646 2.16183C19.3221 2.05515 19.5982 2.00024 19.8769 2.00024C20.1557 2.00024 20.4317 2.05515 20.6892 2.16183C20.9468 2.26851 21.1808 2.42486 21.3779 2.62198C21.575 2.81909 21.7314 3.0531 21.8381 3.31064C21.9447 3.56819 21.9996 3.84422 21.9996 4.12298C21.9996 4.40174 21.9447 4.67777 21.8381 4.93531C21.7314 5.19286 21.575 5.42686 21.3779 5.62398L17.3599 9.64298C17.2662 9.73674 17.2135 9.8639 17.2135 9.99648C17.2135 10.1291 17.2662 10.2562 17.3599 10.35L18.3039 11.294C18.7558 11.7459 19.0097 12.3589 19.0097 12.998C19.0097 13.6371 18.7558 14.25 18.3039 14.702L17.3599 15.646C17.2661 15.7397 17.139 15.7924 17.0064 15.7924C16.8738 15.7924 16.7467 15.7397 16.6529 15.646L8.35391 7.34798C8.26018 7.25421 8.20752 7.12706 8.20752 6.99448C8.20752 6.8619 8.26018 6.73474 8.35391 6.64098L9.29791 5.69698C9.74987 5.24509 10.3628 4.99123 11.0019 4.99123C11.641 4.99123 12.254 5.24509 12.7059 5.69698L13.6499 6.64098C13.7437 6.73471 13.8708 6.78737 14.0034 6.78737C14.136 6.78737 14.2631 6.73471 14.3569 6.64098L18.3759 2.62198Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "eraser": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"eraser-tabler/eraser\"> <path id=\"eraser-Vector\" d=\"M19 20H8.5L4.29 15.7C4.10375 15.5126 3.99921 15.2592 3.99921 14.995C3.99921 14.7308 4.10375 14.4774 4.29 14.29L14.29 4.29C14.4774 4.10375 14.7308 3.99921 14.995 3.99921C15.2592 3.99921 15.5126 4.10375 15.7 4.29L20.7 9.29C20.8863 9.47736 20.9908 9.73081 20.9908 9.995C20.9908 10.2592 20.8863 10.5126 20.7 10.7L11.5 20\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"eraser-Vector_2\" d=\"M18 13.3L11.7 7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "undo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"undo-lucide/undo-2\"> <path id=\"undo-Vector\" d=\"M9 4L4 9L9 14M4 9H14.5C15.2223 9 15.9375 9.14226 16.6048 9.41866C17.272 9.69506 17.8784 10.1002 18.3891 10.6109C18.8998 11.1216 19.3049 11.728 19.5813 12.3952C19.8577 13.0625 20 13.7777 20 14.5C20 15.2223 19.8577 15.9375 19.5813 16.6048C19.3049 17.272 18.8998 17.8784 18.3891 18.3891C17.8784 18.8998 17.272 19.3049 16.6048 19.5813C15.9375 19.8577 15.2223 20 14.5 20H11\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "clear": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M14 21H16M14 21C13.1716 21 12.5 20.3284 12.5 19.5V17H12M14 21H12M10 21H8M10 21C10.8284 21 11.5 20.3284 11.5 19.5V17H12M10 21H12M12 17V21\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M8 3H16C18.8284 3 20.2426 3 21.1213 3.87868C22 4.75736 22 6.17157 22 9V11C22 13.8284 22 15.2426 21.1213 16.1213C20.2426 17 18.8284 17 16 17H8C5.17157 17 3.75736 17 2.87868 16.1213C2 15.2426 2 13.8284 2 11V9C2 6.17157 2 4.75736 2.87868 3.87868C3.75736 3 5.17157 3 8 3Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M9.5 7.5L12 10M12 10L14.5 12.5M12 10L14.5 7.5M12 10L9.5 12.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </svg>", "done": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"done-remix/arrow-right-up-box\"> <path fill=\"currentColor\" fill-rule=\"evenodd\" id=\"done-Vector\" d=\"M20 3H4C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H20C20.5523 21 21 20.5523 21 20V4C21 3.44772 20.5523 3 20 3ZM5 19V5H19V19H5ZM16 8V16H14V11.4142L8.70711 16.7071L7.29289 15.2929L12.5858 10H8V8H16Z\"/> </g> </svg>", "menu": "<svg viewBox=\"0 0 40 40\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"menu-lucide/waves\"> <path id=\"menu-Vector\" d=\"M3.33333 10C4.33333 10.8333 5.33333 11.6667 7.5 11.6667C11.6667 11.6667 11.6667 8.33333 15.8333 8.33333C20.1667 8.33333 19.8333 11.6667 24.1667 11.6667C28.3333 11.6667 28.3333 8.33333 32.5 8.33333C34.6667 8.33333 35.6667 9.16667 36.6667 10M3.33333 20C4.33333 20.8333 5.33333 21.6667 7.5 21.6667C11.6667 21.6667 11.6667 18.3333 15.8333 18.3333C20.1667 18.3333 19.8333 21.6667 24.1667 21.6667C28.3333 21.6667 28.3333 18.3333 32.5 18.3333C34.6667 18.3333 35.6667 19.1667 36.6667 20M3.33333 30C4.33333 30.8333 5.33333 31.6667 7.5 31.6667C11.6667 31.6667 11.6667 28.3333 15.8333 28.3333C20.1667 28.3333 19.8333 31.6667 24.1667 31.6667C28.3333 31.6667 28.3333 28.3333 32.5 28.3333C34.6667 28.3333 35.6667 29.1667 36.6667 30\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "user": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"user-remix/user\"> <path fill=\"currentColor\" fill-rule=\"evenodd\" id=\"user-Vector\" d=\"M4 22C4 17.5817 7.58172 14 12 14C16.4183 14 20 17.5817 20 22H18C18 18.6863 15.3137 16 12 16C8.68629 16 6 18.6863 6 22H4ZM12 13C8.685 13 6 10.315 6 7C6 3.685 8.685 1 12 1C15.315 1 18 3.685 18 7C18 10.315 15.315 13 12 13ZM12 11C14.21 11 16 9.21 16 7C16 4.79 14.21 3 12 3C9.79 3 8 4.79 8 7C8 9.21 9.79 11 12 11Z\"/> </g> </svg>", "friends": "<svg viewBox=\"0 0 46 46\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"friends-tabler/users-group\"> <path id=\"friends-Vector\" d=\"M19.1667 24.9167C19.1667 25.9333 19.5705 26.9084 20.2894 27.6272C21.0083 28.3461 21.9833 28.75 23 28.75C24.0167 28.75 24.9917 28.3461 25.7106 27.6272C26.4295 26.9084 26.8333 25.9333 26.8333 24.9167C26.8333 23.9 26.4295 22.925 25.7106 22.2061C24.9917 21.4872 24.0167 21.0833 23 21.0833C21.9833 21.0833 21.0083 21.4872 20.2894 22.2061C19.5705 22.925 19.1667 23.9 19.1667 24.9167Z\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"friends-Vector_2\" d=\"M15.3333 40.25V38.3333C15.3333 37.3167 15.7372 36.3416 16.4561 35.6228C17.175 34.9039 18.15 34.5 19.1667 34.5H26.8333C27.85 34.5 28.825 34.9039 29.5439 35.6228C30.2628 36.3416 30.6667 37.3167 30.6667 38.3333V40.25\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"friends-Vector_3\" d=\"M28.75 9.58333C28.75 10.6 29.1539 11.575 29.8728 12.2939C30.5916 13.0128 31.5667 13.4167 32.5833 13.4167C33.6 13.4167 34.575 13.0128 35.2939 12.2939C36.0128 11.575 36.4167 10.6 36.4167 9.58333C36.4167 8.56667 36.0128 7.59165 35.2939 6.87276C34.575 6.15387 33.6 5.75 32.5833 5.75C31.5667 5.75 30.5916 6.15387 29.8728 6.87276C29.1539 7.59165 28.75 8.56667 28.75 9.58333Z\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"friends-Vector_4\" d=\"M32.5833 19.1667H36.4167C37.4333 19.1667 38.4084 19.5705 39.1272 20.2894C39.8461 21.0083 40.25 21.9833 40.25 23V24.9167\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"friends-Vector_5\" d=\"M9.58333 9.58333C9.58333 10.6 9.9872 11.575 10.7061 12.2939C11.425 13.0128 12.4 13.4167 13.4167 13.4167C14.4333 13.4167 15.4084 13.0128 16.1272 12.2939C16.8461 11.575 17.25 10.6 17.25 9.58333C17.25 8.56667 16.8461 7.59165 16.1272 6.87276C15.4084 6.15387 14.4333 5.75 13.4167 5.75C12.4 5.75 11.425 6.15387 10.7061 6.87276C9.9872 7.59165 9.58333 8.56667 9.58333 9.58333Z\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"friends-Vector_6\" d=\"M5.75 24.9167V23C5.75 21.9833 6.15387 21.0083 6.87276 20.2894C7.59165 19.5705 8.56667 19.1667 9.58333 19.1667H13.4167\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "bookshelf": "<svg viewBox=\"0 0 46 46\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.5417 38.3333L10.5417 42.1666M37.375 38.3333V42.1666\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M5.75 21.0833H40.25\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M5.75 15.3333L5.75 26.8333C5.75 32.2544 5.75 34.965 7.5332 36.6491C9.31641 38.3333 12.1864 38.3333 17.9265 38.3333L28.0735 38.3333C33.8136 38.3333 36.6836 38.3333 38.4668 36.6491C40.25 34.965 40.25 32.2544 40.25 26.8333L40.25 15.3333C40.25 9.9121 40.25 7.20152 38.4668 5.51739C36.6836 3.83325 33.8136 3.83325 28.0735 3.83325L17.9265 3.83325C12.1864 3.83325 9.31641 3.83325 7.5332 5.51739C5.75 7.20152 5.75 9.9121 5.75 15.3333Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M25.875 21.0833L22.0417 11.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M13.4167 21.0833L13.4167 11.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M15.3333 37.375L15.3333 28.75\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M23 38.3333V28.75\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M32.5833 21.0833V11.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M30.6667 38.3333L32.5833 28.75\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </svg>", "home": "<svg viewBox=\"0 0 46 46\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.75 27.7917L5.75 22.9801C5.75 19.7577 5.75 18.1466 6.43214 16.7518C7.11427 15.3571 8.38606 14.368 10.9296 12.3896L14.763 9.40814C18.7199 6.33054 20.6983 4.79175 23 4.79175C25.3017 4.79175 27.2801 6.33054 31.237 9.40813L35.0704 12.3896C37.6139 14.368 38.8857 15.3571 39.5679 16.7518C40.25 18.1466 40.25 19.7577 40.25 22.9801V27.7917C40.25 34.1164 40.25 37.2788 38.2852 39.2436C36.3203 41.2084 33.158 41.2084 26.8333 41.2084H19.1667C12.842 41.2084 9.67965 41.2084 7.71483 39.2436C5.75 37.2788 5.75 34.1164 5.75 27.7917Z\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path d=\"M32.5833 33.5417V25.875\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </svg>", "close": "<svg viewBox=\"0 0 60 60\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"close-remix/close\"> <path fill=\"currentColor\" fill-rule=\"evenodd\" id=\"close-Vector\" d=\"M29.9992 26.4663L42.3737 14.0918L45.9093 17.6273L33.5348 30.0018L45.9093 42.376L42.3737 45.9115L29.9992 33.5372L17.6249 45.9115L14.0893 42.376L26.4637 30.0018L14.0893 17.6273L17.6249 14.0918L29.9992 26.4663Z\"/> </g> </svg>", "settings": "<svg viewBox=\"0 0 46 46\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"settings-tabler/settings\"> <path id=\"settings-Vector\" d=\"M19.7896 8.27425C20.6061 4.90858 25.3939 4.90858 26.2104 8.27425C26.3329 8.77987 26.5731 9.24941 26.9114 9.64467C27.2496 10.0399 27.6765 10.3497 28.1571 10.5488C28.6377 10.748 29.1586 10.8308 29.6773 10.7906C30.1959 10.7504 30.6978 10.5882 31.142 10.3174C34.0994 8.51575 37.4862 11.9006 35.6845 14.8599C35.4141 15.3039 35.2522 15.8055 35.2121 16.3238C35.1719 16.8422 35.2547 17.3626 35.4536 17.843C35.6525 18.3233 35.9619 18.7499 36.3567 19.0882C36.7515 19.4264 37.2206 19.6667 37.7258 19.7896C41.0914 20.6061 41.0914 25.3939 37.7258 26.2104C37.2201 26.3329 36.7506 26.5731 36.3553 26.9114C35.9601 27.2496 35.6503 27.6765 35.4512 28.1571C35.252 28.6377 35.1692 29.1586 35.2094 29.6773C35.2496 30.1959 35.4118 30.6978 35.6826 31.142C37.4843 34.0994 34.0994 37.4862 31.1401 35.6845C30.6961 35.4141 30.1945 35.2522 29.6762 35.2121C29.1578 35.1719 28.6374 35.2547 28.157 35.4536C27.6767 35.6525 27.2501 35.9619 26.9118 36.3567C26.5736 36.7515 26.3333 37.2206 26.2104 37.7258C25.3939 41.0914 20.6061 41.0914 19.7896 37.7258C19.6671 37.2201 19.4269 36.7506 19.0886 36.3553C18.7504 35.9601 18.3235 35.6503 17.8429 35.4512C17.3623 35.252 16.8414 35.1692 16.3227 35.2094C15.8041 35.2496 15.3022 35.4118 14.858 35.6826C11.9006 37.4843 8.51383 34.0994 10.3155 31.1401C10.5859 30.6961 10.7478 30.1945 10.7879 29.6762C10.828 29.1578 10.7453 28.6374 10.5464 28.157C10.3475 27.6767 10.0381 27.2501 9.64327 26.9118C9.24846 26.5736 8.77941 26.3333 8.27425 26.2104C4.90858 25.3939 4.90858 20.6061 8.27425 19.7896C8.77987 19.6671 9.24941 19.4269 9.64467 19.0886C10.0399 18.7504 10.3497 18.3235 10.5488 17.8429C10.748 17.3623 10.8308 16.8414 10.7906 16.3227C10.7504 15.8041 10.5882 15.3022 10.3174 14.858C8.51575 11.9006 11.9006 8.51383 14.8599 10.3155C16.7766 11.4808 19.2606 10.4497 19.7896 8.27425Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> <path id=\"settings-Vector_2\" d=\"M17.25 23C17.25 24.525 17.8558 25.9875 18.9341 27.0659C20.0125 28.1442 21.475 28.75 23 28.75C24.525 28.75 25.9875 28.1442 27.0659 27.0659C28.1442 25.9875 28.75 24.525 28.75 23C28.75 21.475 28.1442 20.0125 27.0659 18.9341C25.9875 17.8558 24.525 17.25 23 17.25C21.475 17.25 20.0125 17.8558 18.9341 18.9341C17.8558 20.0125 17.25 21.475 17.25 23Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/> </g> </svg>", "arrow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.4\"><path d=\"M4 12h16M13 5l7 7-7 7\"/></svg>", "chevL": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><path d=\"M15 5l-7 7 7 7\"/></svg>", "chevR": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><path d=\"M9 5l7 7-7 7\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>", "download": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/></svg>", "repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/></svg>", "apple": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z\"/></svg>", "google": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.5 8.5A8 8 0 1 0 20 12h-8\"/></svg>"};
 
   /* ---------- config ---------- */
   const ME = "Alex";                     // placeholder name for the first player
   const W = 760, H = 500, HINT = 56;     // logical pad size + overlap strip
-  const SECONDS = 90;
+  const DEFAULT_SECONDS = 90;            // Figma's draw screen shows 1:30 until a time is picked
   const PARTS = ["head", "body", "legs"];
+  const PALETTE = ["#1a1a1a","#e5322d","#3fae49","#fd0074","#838383","#f76b15","#0d9b8a","#8e44c9","#cecece","#ff9a1f","#3358d4","#fd0074",
+                   "#f0f0f0","#ffdc00","#2a7de1","#ff6fb1","#fcfcfc","#fffab8","#8ec8f6"];
   const THEMES = [
-    {name:"Monster", accent:"#ff5a36", pal:["#1a1a1a","#e5322d","#ff9a1f","#f2d12e","#3fae49","#2a7de1","#8e44c9","#ff6fb1"],
-      lines:["a monster head — eyes, teeth, horns","a monster body — claws, fur, spikes","monster legs — hooves, tentacles, feet"]},
-    {name:"Robot", accent:"#2a7de1", pal:["#1a1a1a","#6b7785","#2a7de1","#18b6c8","#f2d12e","#e5322d","#3fae49","#c9ced6"],
-      lines:["a robot head — antenna, dials, a screen face","a robot body — buttons, pipes, arms","robot legs — wheels, springs, treads"]},
-    {name:"Alien", accent:"#3fae49", pal:["#1a1a1a","#3fae49","#9bd94a","#8e44c9","#ff6fb1","#18b6c8","#f2d12e","#e5322d"],
-      lines:["an alien head — too many eyes, a glowing dome","an alien body — gills, extra arms, slime","alien legs — tentacles, hover jets, claws"]},
-    {name:"Pirate", accent:"#e5322d", pal:["#1a1a1a","#7b4a2a","#e5322d","#f2d12e","#2a7de1","#f4efe3","#3fae49","#c9ced6"],
-      lines:["a pirate head — hat, eye patch, beard","a pirate body — hook hand, sash, parrot","pirate legs — peg leg, boots, a barrel"]},
-    {name:"Dragon", accent:"#8e44c9", pal:["#1a1a1a","#8e44c9","#e5322d","#ff9a1f","#f2d12e","#3fae49","#18b6c8","#ff6fb1"],
-      lines:["a dragon head — horns, nostrils, a flame","a dragon body — wings, scales, a belly","dragon legs — talons and a spiky tail"]},
+    {name:"Monster", lines:["a monster head — eyes, teeth, horns","a monster body — claws, fur, spikes","monster legs — hooves, tentacles, feet"]},
+    {name:"Robot",   lines:["a robot head — antenna, dials, a screen face","a robot body — buttons, pipes, arms","robot legs — wheels, springs, treads"]},
+    {name:"Alien",   lines:["an alien head — too many eyes, a glowing dome","an alien body — gills, extra arms, slime","alien legs — tentacles, hover jets, claws"]},
+    {name:"Pirate",  lines:["a pirate head — hat, eye patch, beard","a pirate body — hook hand, sash, parrot","pirate legs — peg leg, boots, a barrel"]},
+    {name:"Dragon",  lines:["a dragon head — horns, nostrils, a flame","a dragon body — wings, scales, a belly","dragon legs — talons and a spiky tail"]},
   ];
-  const state = {theme:0, friends:["Joe","Sam","Peter"], picks:[], players:[], phase:0, segs:[null,null,null], past:[]};
+  const state = {theme:0, secs:DEFAULT_SECONDS, friends:["Joe","Sam","Peter"], picks:[], players:[], phase:0, segs:[null,null,null], past:[]};
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const today = () => new Date().toLocaleDateString("en-US");
 
   /* ---------- stage scaling ---------- */
   const stage = $("#stage");
@@ -360,9 +493,30 @@
   $$(".ic[data-i]").forEach(e => e.innerHTML = ICONS[e.dataset.i] || "");
   const LOGO = `<img src="assets/snail-logo.svg" alt=""><div class="wm"><b>eQc</b><span>Draw</span></div>`;
   $$("[data-logo]").forEach(e => e.innerHTML = LOGO);
-  const go = id => { $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); };
+  let current = "s-login";
+  const go = id => { current = id; $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); };
   const theme = () => THEMES[state.theme];
-  const setAccent = () => document.documentElement.style.setProperty("--accent", theme().accent);
+  let toastT;
+  function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1800); }
+  $$("[data-toast]").forEach(b => b.addEventListener("click", () => toast(b.dataset.toast)));
+
+  /* ---------- navigation drawer ---------- */
+  const nav = $("#nav");
+  const GAME = ["s-splash","s-theme","s-draw","s-send","s-pass","s-reveal"];
+  function openNav(){
+    $("#navFriends").textContent = state.friends.length; $("#navEqcs").textContent = eqcList().length;
+    $$("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === current || (b.dataset.nav === "s-splash" && GAME.includes(current))));
+    nav.classList.add("open"); nav.setAttribute("aria-hidden", "false");
+  }
+  const closeNav = () => { nav.classList.remove("open"); nav.setAttribute("aria-hidden", "true"); };
+  $$("[data-menu]").forEach(b => b.onclick = openNav);
+  $("#navX").onclick = closeNav; $("#navScrim").onclick = closeNav;
+  $$("[data-nav]").forEach(b => b.onclick = () => {
+    const to = b.dataset.nav; closeNav();
+    if (to === "s-friends") renderFriendsList();
+    if (to === "s-eqcs") renderEqcs();
+    go(to);
+  });
 
   /* ---------- 0. login (prototype only — any button continues) ---------- */
   const toSplash = () => go("s-splash");
@@ -374,52 +528,66 @@
 
   /* ---------- 2. theme carousel ---------- */
   const SV = b => `<svg class="fig" viewBox="0 0 120 120" fill="none" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
-  function themeFig(n, c){
+  const ACC = {Monster:"#ff5a36", Robot:"#2a7de1", Alien:"#3fae49", Pirate:"#e5322d", Dragon:"#8e44c9"};   // placeholder art colours (only Monster is designed)
+  function themeFig(n){
+    const c = ACC[n];
     if (n === "Robot") return SV(`<path d="M60 10v14"/><circle cx="60" cy="8" r="4" fill="${c}"/><rect x="24" y="24" width="72" height="66" rx="12" fill="${c}"/><rect x="38" y="42" width="16" height="16" fill="#fff"/><rect x="66" y="42" width="16" height="16" fill="#fff"/><path d="M40 76h40M48 70v12M60 70v12M72 70v12"/><path d="M14 52v22M106 52v22"/>`);
     if (n === "Alien") return SV(`<path d="M18 52C18 22 38 10 60 10s42 12 42 42c0 28-20 54-42 54S18 80 18 52z" fill="${c}"/><path d="M30 50c10-6 22-2 26 10-12 4-24 0-26-10zM90 50c-10-6-22-2-26 10 12 4 24 0 26-10z" fill="#1a1a1a"/><path d="M54 84h12"/><path d="M44 12L36 2M76 12l8-10"/>`);
     if (n === "Pirate") return SV(`<circle cx="60" cy="72" r="34" fill="#f7d9b5"/><path d="M22 50c0-30 76-30 76 0z" fill="${c}"/><path d="M12 50h96"/><circle cx="76" cy="68" r="8" fill="#1a1a1a"/><circle cx="46" cy="68" r="5" fill="#fff"/><path d="M42 90c12 8 24 8 36 0"/><path d="M68 62L98 44"/>`);
     if (n === "Dragon") return SV(`<path d="M30 36L22 8l22 16M90 36l8-28-22 16" fill="#fff"/><path d="M20 70c-6-30 14-46 40-46s46 16 40 46c-4 20-20 30-40 30S24 90 20 70z" fill="${c}"/><circle cx="44" cy="56" r="7" fill="#fff"/><circle cx="76" cy="56" r="7" fill="#fff"/><circle cx="45" cy="57" r="3" fill="#1a1a1a"/><circle cx="75" cy="57" r="3" fill="#1a1a1a"/><circle cx="52" cy="82" r="3" fill="#1a1a1a"/><circle cx="68" cy="82" r="3" fill="#1a1a1a"/>`);
     return `<img src="assets/monster.svg" alt="">`;      // Monster art comes straight from the Figma design
   }
-  const themeArt = () => themeFig(theme().name, theme().accent);
+  const themeArt = () => themeFig(theme().name);
   const themeTitle = () => `Exquisite<br>${theme().name}`;
   const detail = i => theme().lines[i].split(" — ")[1] || "";
+  const TIMES = [[180,"3 min"],[300,"5 min"],[480,"8 min"]];
   function renderTheme(){
-    const t = theme(); setAccent();
-    $("#thCard").innerHTML = `<div class="art">${themeArt()}</div><h2>Exquisite ${t.name}</h2>
-      <div class="pr">${PARTS.map((p,i)=>`<div><b>${p}</b> · ${detail(i)}</div>`).join("")}</div>`;
+    const t = theme();
+    $("#thCard").innerHTML = `<div class="art">${themeArt()}</div><h2>Exquisite<br>${t.name}</h2>
+      <div class="pr">${PARTS.map((p,i)=>`<div><b>${p}</b>· ${detail(i)}</div>`).join("")}</div>
+      <p class="pick">Choose a drawing time for each section</p>
+      <div class="times">${TIMES.map(([s,l])=>`<button class="pill${state.secs===s?" sel":""}" data-secs="${s}">${l}</button>`).join("")}</div>`;
     $("#thDots").innerHTML = THEMES.map((_,i)=>`<i class="${i===state.theme?"on":""}"></i>`).join("");
   }
+  $("#thCard").onclick = e => {
+    const b = e.target.closest("[data-secs]"); if (!b) return;
+    const s = +b.dataset.secs; state.secs = state.secs === s ? DEFAULT_SECONDS : s;   // tap again to go back to the default
+    $$("#thCard [data-secs]").forEach(x => x.classList.toggle("sel", +x.dataset.secs === state.secs));
+  };
   $("#thPrev").onclick = () => { state.theme = (state.theme + THEMES.length - 1) % THEMES.length; renderTheme(); };
   $("#thNext").onclick = () => { state.theme = (state.theme + 1) % THEMES.length; renderTheme(); };
   $("#thGo").onclick = () => { state.phase = 0; state.segs = [null,null,null]; state.players = [ME]; startDraw(); };
 
   /* ---------- 3. drawing ---------- */
   const cv = $("#drawCv"), hcv = $("#hintCv"), ctx = cv.getContext("2d"), hctx = hcv.getContext("2d");
-  const tool = {name:"pen", size:1, color:"#1a1a1a"};
-  const WIDTH = {pen:[2,4,8], marker:[8,14,24], brush:[12,22,40], eraser:[14,30,60]};
-  let strokes = [], redo = [], cur = null, timer = null, left = SECONDS, penSeen = 0;
+  const tool = {name:"pen", size:1, cap:"butt", color:PALETTE[0]};
+  const WIDTH = {pen:[2,5], marker:[8,16], brush:[14,28], eraser:[20,56]};
+  let strokes = [], redo = [], cur = null, timer = null, left = DEFAULT_SECONDS, penSeen = 0;
 
   function sizeCanvases(){
     [cv, hcv].forEach(c => { c.width = W*dpr; c.height = H*dpr; c.getContext("2d").setTransform(dpr,0,0,dpr,0,0); });
   }
-  function strokeWidth(s){ return WIDTH[s.tool][s.size]; }
+  const strokeWidth = s => WIDTH[s.tool][s.size];
   function drawStroke(g, s){
     g.save();
     g.globalCompositeOperation = s.tool === "eraser" ? "destination-out" : "source-over";
     g.strokeStyle = g.fillStyle = s.color; g.lineWidth = strokeWidth(s);
-    g.lineCap = g.lineJoin = "round";
+    g.lineCap = s.cap; g.lineJoin = "round";
     if (s.tool === "marker") g.globalAlpha = .8;
     const p = s.pts;
     if (s.pr && p.length > 1 && s.tool !== "eraser"){      // Apple Pencil: pressure-sensitive width
+      g.lineCap = "round";
       for (let i = 1; i < p.length; i++){
         g.lineWidth = strokeWidth(s) * (0.35 + 1.1 * ((p[i-1].p + p[i].p) / 2));
         g.beginPath(); g.moveTo(p[i-1].x, p[i-1].y); g.lineTo(p[i].x, p[i].y); g.stroke();
       }
       g.restore(); return;
     }
-    if (p.length === 1){ g.beginPath(); g.arc(p[0].x, p[0].y, g.lineWidth/2, 0, 7); g.fill(); }
-    else {
+    if (p.length === 1){
+      g.beginPath();
+      if (s.cap === "butt") g.rect(p[0].x - g.lineWidth/2, p[0].y - g.lineWidth/2, g.lineWidth, g.lineWidth); else g.arc(p[0].x, p[0].y, g.lineWidth/2, 0, 7);
+      g.fill();
+    } else {
       g.beginPath(); g.moveTo(p[0].x, p[0].y);
       for (let i = 1; i < p.length - 1; i++){
         const mx = (p[i].x + p[i+1].x)/2, my = (p[i].y + p[i+1].y)/2;
@@ -439,7 +607,7 @@
     if (e.pointerType === "pen") penSeen = Date.now();
     else if (e.pointerType === "touch" && Date.now() - penSeen < 4000) return;   // palm rejection
     cv.setPointerCapture(e.pointerId);
-    cur = {tool:tool.name, size:tool.size, color:tool.color, pr:e.pointerType === "pen", pts:[pt(e)]};
+    cur = {tool:tool.name, size:tool.size, cap:tool.cap, color:tool.color, pr:e.pointerType === "pen", pts:[pt(e)]};
     strokes.push(cur); redo = []; redraw();
   });
   cv.addEventListener("pointermove", e => {
@@ -453,8 +621,8 @@
   cv.addEventListener("contextmenu", e => e.preventDefault());
 
   function buildColors(){
-    $("#colors").innerHTML = theme().pal.map((c,i)=>`<button data-c="${c}" style="background:${c}" class="${i===0?"sel":""}" aria-label="${c}"></button>`).join("");
-    tool.color = theme().pal[0];
+    $("#colors").innerHTML = PALETTE.map((c,i)=>`<button data-c="${c}" style="background:${c}" class="${i===0?"sel":""}" aria-label="${c}"></button>`).join("");
+    tool.color = PALETTE[0];
   }
   $("#colors").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -464,6 +632,7 @@
   function selectTool(n){ tool.name = n; $$("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === n)); }
   $$("[data-tool]").forEach(b => b.onclick = () => selectTool(b.dataset.tool));
   $$("[data-size]").forEach(b => b.onclick = () => { tool.size = +b.dataset.size; $$("[data-size]").forEach(x => x.classList.toggle("sel", x === b)); });
+  $$("[data-cap]").forEach(b => b.onclick = () => { tool.cap = b.dataset.cap; $$("[data-cap]").forEach(x => x.classList.toggle("sel", x === b)); });
   const undo = () => { if (strokes.length) { redo.push(strokes.pop()); redraw(); } };
   const redoFn = () => { if (redo.length) { strokes.push(redo.pop()); redraw(); } };
   $("#undoBtn").onclick = undo;
@@ -475,10 +644,10 @@
 
   function startDraw(){
     const ph = state.phase, t = theme();
-    setAccent(); sizeCanvases(); buildColors(); strokes = []; redo = []; cur = null; selectTool("pen");
+    sizeCanvases(); buildColors(); strokes = []; redo = []; cur = null; selectTool("pen");
     $("#drPhase").textContent = `${PARTS[ph].toUpperCase()} ${ph+1}/3`;
     $("#drArt").innerHTML = themeArt(); $("#drThName").innerHTML = themeTitle();
-    $("#drPrompt").innerHTML = `${state.players[ph]}, draw ${t.lines[ph].replace(" — ", ", ")}.` +
+    $("#drPrompt").innerHTML = `${state.players[ph]}, draw ${t.lines[ph]}.` +
       (ph < 2 ? `<br>Let some lines run to the dashed edge so the next player can continue.` : `<br>Finish the creature — this is the last piece.`);
     $("#gTop").style.display = ph > 0 ? "block" : "none";
     if (ph > 0) $("#gTopT").textContent = `↑ ${state.players[ph-1]}'s lines — carry them on`;
@@ -487,7 +656,7 @@
     if (ph > 0){   // carry-over strip: bottom of previous segment, shown faded at the top
       hctx.drawImage(state.segs[ph-1], 0, (H-HINT)*dpr, W*dpr, HINT*dpr, 0, 0, W, HINT);
     }
-    left = SECONDS; tick(); clearInterval(timer);
+    left = state.secs; tick(); clearInterval(timer);
     timer = setInterval(() => { left--; tick(); if (left <= 0) finishDraw(); }, 1000);
     go("s-draw");
   }
@@ -495,7 +664,7 @@
     const el = $("#drTimer"); el.textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
     el.classList.toggle("low", left <= 10);
     $("#tbar").classList.toggle("low", left <= 10);
-    $("#tfill").style.transform = `scaleX(${Math.max(0, left / SECONDS)})`;
+    $("#tfill").style.transform = `scaleX(${Math.max(0, left / state.secs)})`;
   }
   function finishDraw(){
     clearInterval(timer);
@@ -506,6 +675,10 @@
     renderSend();
   }
   $("#drDone").onclick = finishDraw;
+
+  /* ---------- friends (shared by Send and My Friends) ---------- */
+  const rowHTML = (n, i, ro) => `<div class="friend ${i>=0?"sel":""} ${ro?"ro":""}" data-n="${n}"><div class="av">${n[0].toUpperCase()}</div><div class="nm">${n}</div><div class="ord">${i>=0?"#"+(i+1):""}</div></div>`;
+  function renderFriendsList(){ $("#friendsList").innerHTML = state.friends.map(n => rowHTML(n, state.picks.indexOf(n), true)).join(""); }
 
   /* ---------- 4. send ---------- */
   function renderSend(){
@@ -518,10 +691,7 @@
     }
   }
   function drawFriends(){
-    $("#friends").innerHTML = state.friends.map(n => {
-      const i = state.picks.indexOf(n);
-      return `<div class="friend ${i>=0?"sel":""}" data-n="${n}"><div class="av">${n[0].toUpperCase()}</div><div class="nm">${n}</div><div class="ord">${i>=0?"#"+(i+1):""}</div></div>`;
-    }).join("");
+    $("#friends").innerHTML = state.friends.map(n => rowHTML(n, state.picks.indexOf(n), false)).join("");
     $("#sendBtn").disabled = state.picks.length !== 2;
   }
   $("#friends").onclick = e => {
@@ -546,14 +716,15 @@
     state.phase++;
     const ph = state.phase, who = state.players[ph], from = state.players[ph-1];
     $("#passChip").textContent = `pass the iPad`;
-    $("#passNotif").innerHTML = `<small>new eQ for ${who}</small>${from} sent you a eQc<br>draw the ${PARTS[ph]}`;
+    $("#passNotif").innerHTML = `<small>new eQ for ${who}</small><div>${from} sent you a eQc<br>draw the ${PARTS[ph]}</div>`;
     const strip = document.createElement("canvas"); strip.width = W; strip.height = HINT*2;
     strip.getContext("2d").drawImage(state.segs[ph-1], 0, (H-HINT*2)*dpr, W*dpr, HINT*2*dpr, 0, 0, W, HINT*2);
     $("#passPeek").innerHTML = ""; $("#passPeek").appendChild(strip);
     $("#passNote").textContent = `${who} only sees the bottom edge — the rest stays hidden until the reveal.`;
-    $("#passGo").innerHTML = `${PARTS[ph].toUpperCase()} START<i class="ic">${ICONS.arrow}</i>`;
+    $("#passGo").innerHTML = `START ${PARTS[ph].toUpperCase()}<i class="ic">${ICONS.arrow}</i>`;
+    const real = state.past.filter(p => !p.sample);
     $("#ovals").innerHTML = `<i class="new"></i>` + Array.from({length:5}, (_,i) =>
-      `<i${state.past[i] ? ` style="background-image:url(${state.past[i]})"` : ""}></i>`).join("");
+      `<i${real[i] ? ` style="background-image:url(${real[i].url})"` : ""}></i>`).join("");
     go("s-pass");
   }
   $("#passGo").onclick = startDraw;
@@ -566,8 +737,8 @@
     const g = finalCanvas.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,finalCanvas.width,finalCanvas.height);
     state.segs.forEach((s,i) => g.drawImage(s, 0, i*OFF*dpr, W*dpr, H*dpr));
     finalURL = finalCanvas.toDataURL("image/png");
-    state.past.unshift(finalURL); state.past.length = Math.min(state.past.length, 5);
-    const k = 0.58, hs = [OFF, OFF, H];
+    state.past.unshift({url:finalURL, date:today(), names:state.players.slice(0,3).join(", ")});
+    const k = 0.52, hs = [OFF, OFF, H];
     $("#rev").className = "rev";
     $("#rev").innerHTML = hs.map((h,i)=>`<div class="pn" style="width:${W*k}px;height:${h*k}px;background-image:url(${finalURL});background-size:${W*k}px ${FH*k}px;background-position:0 -${i*OFF*k}px"></div>`).join("");
     $("#credits").innerHTML = PARTS.map((p,i)=>`${p}: ${state.players[i]}`).join(" · ");
@@ -582,8 +753,37 @@
   };
   $("#againBtn").onclick = () => { renderTheme(); go("s-theme"); };
 
+  /* ---------- 8. profile (prototype only — nothing is saved) ---------- */
+  $("#pName").addEventListener("input", e => { $("#profAv").textContent = (e.target.value.trim()[0] || "C").toUpperCase(); });
+
+  /* ---------- 9. my eQc's ---------- */
+  let sampleURL = null;
+  function sampleFigure(){          // seeded stick figure so the gallery isn't empty (matches the Figma mock)
+    if (sampleURL) return sampleURL;
+    const c = document.createElement("canvas"); c.width = 190; c.height = 260; const g = c.getContext("2d");
+    g.lineWidth = 1.2; g.lineCap = "round";
+    const line = (col, ...pts) => { g.strokeStyle = col; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i+1]); g.stroke(); };
+    const oval = (col, x, y, rx, ry) => { g.strokeStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.stroke(); };
+    oval("#1a1a1a", 95, 38, 26, 24); oval("#2a7de1", 85, 33, 6, 6); oval("#e5322d", 106, 33, 6, 6);
+    g.strokeStyle = "#e5322d"; g.beginPath(); g.arc(95, 40, 9, .2*Math.PI, .8*Math.PI); g.stroke();
+    line("#e5322d", 89, 62, 89, 76); line("#e5322d", 101, 62, 101, 76);
+    oval("#3fae49", 95, 108, 20, 30); line("#3fae49", 75, 90, 56, 112); line("#3fae49", 115, 90, 134, 112);
+    line("#3fae49", 88, 138, 88, 190); line("#3fae49", 102, 138, 102, 190);
+    g.strokeStyle = "#8e44c9"; g.beginPath(); g.moveTo(88, 190); g.quadraticCurveTo(90, 232, 80, 244); g.moveTo(102, 190); g.quadraticCurveTo(100, 232, 110, 244); g.stroke();
+    line("#8e44c9", 70, 244, 92, 244); line("#8e44c9", 100, 244, 122, 244);
+    return sampleURL = c.toDataURL("image/png");
+  }
+  function eqcList(){
+    const items = state.past.slice(0, 12);
+    while (items.length < 12) items.push({url:sampleFigure(), date:today(), names:"Joe, Peter", sample:true});
+    return items;
+  }
+  function renderEqcs(){
+    $("#egrid").innerHTML = eqcList().map(p => `<div class="ecard"><span>${p.date}</span><div class="fr" style="background-image:url(${p.url})"></div><span>${p.names}</span></div>`).join("");
+  }
+
   /* test hook */
-  window.__eq = {state, finishDraw, strokes: () => strokes};
+  window.__eq = {state, finishDraw, strokes: () => strokes, openNav};
 })();
 </script>
 </body>
