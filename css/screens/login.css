@@ -1,0 +1,22 @@
+/* login */
+#s-login{padding-top:110px;gap:0;text-align:center}
+#s-login .logo{--k:2.55}
+#s-login .tagline{margin-top:34px}
+.lcard{width:382px;margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 1px 3px #0001,0 1px 2px #0001;text-align:left}
+.lcard h2{font-size:20px;font-weight:500;text-align:center}
+.lcard .sub{font-size:14px;color:#737373;text-align:center;margin:6px 0 24px}
+.obtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;
+  font:500 14px var(--sans);color:var(--ink);cursor:pointer;margin-bottom:12px;box-shadow:0 1px 2px #0000000d}
+.obtn .ic{width:16px;height:16px}
+.or{display:flex;align-items:center;gap:8px;font-size:12px;color:#737373;letter-spacing:.2px;margin:26px 0 24px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.lcard label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.lcard input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:400 14px var(--sans);background:#fff;-webkit-user-select:text;user-select:text;outline:none}
+.lcard input:focus{border-color:var(--ink)}
+.lcard .field{margin:0 14px 18px}
+.lcard .forgot{display:block;text-align:right;font-size:14px;margin:8px 14px 0 0}
+.lcard .btn{width:100%;font-size:36px;height:60px;margin-top:20px}
+.lcard .btn .ic{width:36px;height:36px}
+.lcard .su{text-align:center;font-size:14px;margin-top:20px}
+.lcard .su u,.legal u{text-underline-offset:3px;cursor:pointer}
+.legal{font-size:12px;color:#737373;margin-top:24px;max-width:230px;line-height:16px}

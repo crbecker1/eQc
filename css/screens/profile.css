@@ -1,0 +1,9 @@
+/* profile */
+#s-profile{background:var(--blush)}
+.avatar{width:147px;height:147px;border-radius:50%;border:8.6px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:130px;line-height:1;flex:none;align-self:flex-start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:28px 28px;width:100%}
+.form label{display:block;font-size:14px;font-weight:500;line-height:20px;margin-bottom:16px;color:#0a0a0a}
+.form input{width:320px;max-width:100%;height:32px;border:1px solid var(--line);border-radius:9999px;background:#fff;padding:0 10px;font:400 14px var(--sans);color:#0a0a0a;
+  -webkit-user-select:text;user-select:text;outline:none}
+.form input:focus{border-color:var(--ink)}

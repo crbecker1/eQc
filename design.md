@@ -2,7 +2,7 @@
 
 The rules the UI must follow. If the prototype and this file disagree, one of them is wrong. Fix it the same day, and don't leave the drift.
 
-**Source of truth:** the Figma file *EQC-Prototype v1* (`IJgQKF1et5qnYRZO3fhvXG`), page "ECQ prototype". Order of authority: Figma > this file > `index.html`. If `index.html` does something Figma doesn't show, it's either listed under [Known deviations](#known-deviations) or it's a bug.
+**Source of truth:** the Figma file *EQC-Prototype v1* (`IJgQKF1et5qnYRZO3fhvXG`), page "ECQ prototype". Order of authority: Figma > this file > the code (`index.html`, `html/`, `css/`, `js/` — see [README](README.md)). If the code does something Figma doesn't show, it's either listed under [Known deviations](#known-deviations) or it's a bug.
 
 ---
 

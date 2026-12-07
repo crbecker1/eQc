@@ -1,0 +1,4 @@
+.acts{display:flex;gap:16px;width:718px;align-items:center;flex:none}
+.acts .btn,.acts .pill{flex:1;height:85px}
+.acts .pill{font-size:18px}
+.acts .btn{font-size:44px}

@@ -1,0 +1,8 @@
+:root{
+  --paper:#fffdf8; --card:#fffdf7; --ink:#1a1a1a; --mute:#8a8673; --accent:#ff5a36; --line:#e5e5e5;
+  --sel:#fff3ee; --blush:#fca5a5; --nav:#f5a898; --nav-on:#ef5f00;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
+  --serif:"Faustina",Georgia,"Times New Roman",serif;
+  --hand:"Kalam","Marker Felt","Chalkboard SE","Bradley Hand",cursive;
+}

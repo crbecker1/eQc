@@ -1,0 +1,12 @@
+/* send */
+#s-send{gap:0}
+#s-send .topbar{margin-top:22px}
+.thhead{display:flex;align-items:center;gap:0;margin-top:26px}
+.thhead .art{width:148px;height:148px}
+.thhead .nm{font-family:var(--slab);font-weight:600;font-size:36px;line-height:1.25;width:148px;text-align:center}
+#s-send h2{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1.2;margin-top:24px}
+#s-send .note{margin-top:22px}
+.addrow{display:flex;gap:12px;width:634px;align-items:center;margin-top:26px}
+.addrow input{flex:1;height:64px;font-family:var(--hand);font-size:32px;border:4px solid var(--ink);border-radius:16px;padding:0 20px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;outline:none;min-width:0}
+.addrow input::placeholder{color:var(--mute)}
+.addrow .pill{box-shadow:0 6px 0 var(--ink);height:50px}

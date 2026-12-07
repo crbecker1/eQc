@@ -1,0 +1,8 @@
+/* logo (snail + wordmark) */
+.logo{display:flex;align-items:center;gap:7px;--k:1}
+.logo img{width:calc(84px*var(--k));height:auto;display:block}
+.logo .wm{display:flex;flex-direction:column;align-items:center;width:calc(84px*var(--k))}
+.logo .wm b{font-family:var(--slab);font-weight:600;font-size:calc(44px*var(--k));line-height:1;margin-bottom:calc(-4px*var(--k))}
+.logo .wm span{font-family:var(--sans);font-weight:300;font-size:calc(18px*var(--k));line-height:1.25;color:#262626}
+.logo.stack{flex-direction:column;gap:0}
+.logo.stack img{margin-bottom:calc(-8px*var(--k))}

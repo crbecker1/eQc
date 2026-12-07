@@ -1,0 +1,9 @@
+/* splash */
+#s-splash{justify-content:center;gap:30px;text-align:center}
+#s-splash .menu{position:absolute;top:28px;right:40px}
+#s-splash .logo{--k:3.53;margin-top:-10px}
+#s-splash .tagline{margin-top:0}
+.steps{font-size:36px;line-height:40px;font-weight:500;text-align:left;border:4px solid var(--ink);border-radius:22px;padding:32px 44px;background:var(--card);
+  display:flex;flex-direction:column;gap:32px;min-width:320px}
+.steps b{color:var(--accent);font-weight:600;margin-right:14px}
+.tag{color:var(--mute);font-size:20px;line-height:28px;font-weight:600}

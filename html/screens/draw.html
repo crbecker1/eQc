@@ -1,0 +1,53 @@
+<!-- 3. DRAW (head / body / legs) -->
+<section class="screen" id="s-draw">
+  <div class="topbar">
+    <div class="logo" data-logo></div>
+    <span class="chip" id="drPhase">HEAD 1/3</span>
+    <span class="timer" id="drTimer">1:30</span>
+    <button class="pill acc lg" id="drDone" style="height:auto;padding:8px 24px">DONE<i class="ic" data-i="done"></i></button>
+  </div>
+  <div class="tbar" id="tbar"><i id="tfill"></i></div>
+  <div class="brief">
+    <div class="th"><div class="art" id="drArt"></div><div class="nm" id="drThName"></div></div>
+    <p class="prompt" id="drPrompt"></p>
+  </div>
+  <div class="padwrap" id="padwrap">
+    <canvas id="hintCv"></canvas>
+    <canvas id="drawCv"></canvas>
+    <div class="guide top" id="gTop"><span id="gTopT"></span></div>
+    <div class="guide bottom" id="gBot"><span>let lines run past here ↓</span></div>
+  </div>
+  <div class="tools">
+    <div class="col dr">
+      <h4>Drawing tools</h4>
+      <button class="tool sel" data-tool="pen"><i class="ic" data-i="pencil"></i>Pen</button>
+      <button class="tool" data-tool="marker"><i class="ic" data-i="marker"></i>Marker</button>
+      <button class="tool" data-tool="brush"><i class="ic" data-i="brush"></i>Brush</button>
+    </div>
+    <div class="sep"></div>
+    <div class="col sz">
+      <h4>Size</h4>
+      <div class="szrow">
+        <button class="sq dot" data-size="0" aria-label="small"><i style="width:6px;height:6px"></i></button>
+        <button class="sq dot sel" data-size="1" aria-label="large"><i style="width:12px;height:12px"></i></button>
+      </div>
+      <h4>Line Type</h4>
+      <div class="szrow">
+        <button class="sq rnd" data-cap="round" aria-label="round line"><i></i></button>
+        <button class="sq flat sel" data-cap="butt" aria-label="flat line"><i></i></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="col">
+      <h4>Correction Tools</h4>
+      <button class="tool" data-tool="eraser"><i class="ic" data-i="eraser"></i>Eraser</button>
+      <button class="tool" id="undoBtn"><i class="ic" data-i="undo"></i>Undo</button>
+      <button class="tool" id="clearBtn"><i class="ic" data-i="clear"></i>Clear</button>
+    </div>
+    <div class="sep"></div>
+    <div class="col pal">
+      <h4>Color Palette</h4>
+      <div class="colors" id="colors"></div>
+    </div>
+  </div>
+</section>

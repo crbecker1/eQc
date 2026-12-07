@@ -1,0 +1,14 @@
+/* buttons */
+.btn{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1;height:85px;padding:0 44px;background:var(--accent);color:var(--ink);
+  border:4px solid var(--ink);border-radius:32px;cursor:pointer;box-shadow:0 6px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .08s,box-shadow .08s;flex:none;white-space:nowrap}
+.btn .ic{width:48px;height:48px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.pill{font-family:var(--sans);font-weight:500;font-size:16px;line-height:28px;height:50px;padding:0 24px;background:var(--card);color:var(--ink);border:3px solid var(--ink);
+  border-radius:60px;cursor:pointer;box-shadow:0 6px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s;white-space:nowrap}
+.pill:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.pill.acc{background:var(--accent)}
+.pill.lg{font-size:18px}
+.pill.sel{background:var(--ink);color:#fff}
+.chip{border:3px solid var(--ink);border-radius:30px;padding:6px 22px;font-size:16px;font-weight:500;background:var(--card)}

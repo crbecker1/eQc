@@ -1,0 +1,14 @@
+/* pass */
+#s-pass{gap:0;text-align:center}
+#s-pass .topbar{margin-top:22px}
+.notif{width:640px;margin-top:28px;border:4px solid var(--ink);border-radius:22px;background:var(--card);padding:26px 30px 28px}
+.notif small{display:block;color:var(--mute);font-size:20px;font-weight:400;line-height:28px;margin-bottom:6px}
+.notif div{font-family:var(--slab);font-weight:600;font-size:44px;line-height:1.2}
+.peek{border:4px solid var(--ink);background:#fff;border-radius:10px;overflow:hidden;width:380px;margin-top:28px}
+.peek canvas{display:block;width:100%}
+.ovals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:554px;margin-top:28px}
+.ovals i{display:block;height:130px;border:4px solid var(--ink);border-radius:50%;background-color:#fff;background-repeat:no-repeat;background-position:center;background-size:auto 94%}
+.ovals i.new{background-color:var(--accent);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#s-pass .note{margin-top:26px;max-width:560px;font-weight:500;font-size:18px;line-height:26px}
+#startBtn,#passGo{animation:pulse 1.8s infinite}
