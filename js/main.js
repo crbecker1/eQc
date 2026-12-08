@@ -50,7 +50,14 @@ async function boot() {
   window.__eq = { repo, draft, session, game: repo.game, state: repo.game?.state, finishDraw: draw.finish, strokes: draw.strokes, openNav: nav.open };   // test/debug hook
 }
 
-boot().catch(err => {
+/** Offline support + installability. Skipped on localhost so development always sees fresh files (add ?sw to test it). */
+function registerServiceWorker() {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  if (!("serviceWorker" in navigator) || (local && !location.search.includes("sw"))) return;
+  navigator.serviceWorker.register("sw.js").catch(err => console.warn("Service worker not registered:", err));
+}
+
+boot().then(registerServiceWorker).catch(err => {
   console.error(err);
   document.body.insertAdjacentHTML("beforeend",
     `<pre style="color:#fff;padding:24px;position:fixed;inset:0">eQc Draw failed to start.\n\n${err.message}\n\nServe this folder over HTTP (e.g. python3 -m http.server) — ES modules do not load from file://.</pre>`);

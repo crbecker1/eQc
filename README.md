@@ -25,6 +25,16 @@ Business logic is covered by unit tests that run in plain Node (≥ 20), no brow
 npm test
 ```
 
+## Install on an iPad & deploy
+
+The app is an installable web app (PWA): `manifest.webmanifest`, the home-screen icons in `assets/icons/`, the iOS meta tags in `index.html`, and `sw.js` (offline cache; Google Fonts are cached after their first load).
+
+**Hosting (GitHub Pages).** `.github/workflows/pages.yml` runs `npm test` and publishes the site on every push to `main`. One-time setup in the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then at `https://<user>.github.io/eQc/` (all URLs are relative, so the sub-path works).
+
+**Installing.** On the iPad open the URL in **Safari → Share → Add to Home Screen**. It then launches full-screen with its own icon. (The Pencil works in Safari too; installing just removes the browser chrome.)
+
+**Updating.** Push to `main`; installed copies show the new version on the next launch after the one that fetched it. Bump `VERSION` in `sw.js` to force old caches to be dropped, and add any new `css/`, `html/` or `js/` file to its `PRECACHE` list (a test fails if you forget). The service worker is skipped on `localhost` so development always sees fresh files; add `?sw` to the URL to test it.
+
 ## Project structure
 
 ```
@@ -60,7 +70,10 @@ js/
     stage.js, toast.js, nav.js, theme-art.js, sample-figure.js, icons.js
     canvas/             Canvas rendering (render.js), pointer input (pad.js), strip/stitch image ops (imaging.js)
     screens/*.js        One module per screen: reads state from `game`, renders, handles clicks
-assets/               SVG artwork exported from Figma (logo, monster, icons)
+manifest.webmanifest  Install metadata (name, icons, standalone display)
+sw.js                 Service worker (offline cache)
+.github/workflows/    GitHub Pages deploy
+assets/               SVG artwork exported from Figma (logo, monster, icons) and app icons (assets/icons/)
 tests/                Node unit tests for js/core
 docs/                 Design notes (backend-design.md: planned remote multiplayer)
 design.md             UI rules and known deviations from the Figma design
