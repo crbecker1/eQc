@@ -2,7 +2,9 @@
  * eQc Draw — entry point. Loads the HTML partials, builds the game, wires each screen.
  *   core/  business logic (pure, no DOM)       ui/  rendering & input (DOM, canvas)
  */
-import { createGame } from "./core/game.js";
+import { createDraft } from "./core/draft.js";
+import { createLocalRepository } from "./data/local-repository.js";
+import { canvasImaging } from "./ui/canvas/imaging.js";
 import { $, hydrateIcons, hydrateLogos } from "./ui/dom.js";
 import { createRouter } from "./ui/router.js";
 import { initStage } from "./ui/stage.js";
@@ -33,16 +35,19 @@ async function boot() {
   await loadMarkup();
   hydrateIcons(); hydrateLogos(); bindToastButtons();
 
-  const game = createGame();
+  // The UI talks only to `repo`. Swap in a remote implementation here (see docs/backend-design.md).
+  const repo = createLocalRepository({ imaging: canvasImaging });
+  const draft = createDraft();            // theme/time being chosen before a game exists
+  const session = { gameId: null };       // the game currently being played
   const router = createRouter("s-login");
-  const ctx = { game, router };
+  const ctx = { repo, draft, session, router };
 
   initLogin(ctx); initSplash(ctx); initTheme(ctx); initSend(ctx); initPass(ctx);
   initReveal(ctx); initProfile(ctx); initFriends(ctx); initEqcs(ctx);
   const draw = initDraw(ctx);
   const nav = initNav(ctx);
 
-  window.__eq = { state: game.state, game, finishDraw: draw.finish, strokes: draw.strokes, openNav: nav.open };   // test/debug hook
+  window.__eq = { repo, draft, session, game: repo.game, state: repo.game?.state, finishDraw: draw.finish, strokes: draw.strokes, openNav: nav.open };   // test/debug hook
 }
 
 boot().catch(err => {

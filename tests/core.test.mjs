@@ -3,7 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { createGame } from "../js/core/game.js";
-import { normalizeFriendName } from "../js/core/friends.js";
+import { createDraft } from "../js/core/draft.js";
+import { normalizeFriendName, extractEmail, togglePick, canSend } from "../js/core/friends.js";
+import { createLocalRepository } from "../js/data/local-repository.js";
+import { assertRepository } from "../js/core/repository.js";
 import { formatTime, isLowTime, timeFraction, createCountdown } from "../js/core/timer.js";
 import { StrokeHistory, createStroke, strokeWidth, shouldRejectTouch, toPadPoint, pressureWidth } from "../js/core/drawing.js";
 import { stitchLayout, bottomStrip } from "../js/core/geometry.js";
@@ -111,22 +114,54 @@ test("buildGallery pads with samples up to size, newest real entries first", () 
   assert.equal(buildGallery([1, 2, 3, 4, 5, 6], () => ({}), 4).length, 4);     // never exceeds size
 });
 
-/* ---------- game flow ---------- */
-const play = () => {
-  const g = createGame({ me: "Alex", friends: ["Joe", "Sam", "Peter"] });
-  g.startGame();
-  return g;
-};
+/* ---------- friends: picks & email ---------- */
+test("togglePick: order is drawing order, max two, toggling removes", () => {
+  let p = [];
+  p = togglePick(p, "Peter"); p = togglePick(p, "Joe"); p = togglePick(p, "Sam");     // third ignored
+  assert.deepEqual(p, ["Peter", "Joe"]);
+  assert.equal(canSend(p), true);
+  p = togglePick(p, "Peter");
+  assert.deepEqual(p, ["Joe"]);
+  assert.equal(canSend(p), false);
+});
 
-test("full game: head → send → body → pass → legs → reveal", () => {
-  const g = play();
+test("togglePick does not mutate its input", () => {
+  const a = ["Joe"]; togglePick(a, "Sam");
+  assert.deepEqual(a, ["Joe"]);
+});
+
+test("extractEmail", () => {
+  assert.equal(extractEmail(" Kim@Example.com "), "kim@example.com");
+  assert.equal(extractEmail("kim"), "");
+  assert.equal(extractEmail("a@b"), "");
+});
+
+/* ---------- draft (theme/time choice) ---------- */
+test("draft: tap a time again returns to the default; themes wrap", () => {
+  const d = createDraft();
+  assert.equal(d.state.secs, DEFAULT_SECONDS);
+  assert.equal(d.toggleSeconds(180), 180);
+  assert.equal(d.toggleSeconds(300), 300);
+  assert.equal(d.toggleSeconds(300), DEFAULT_SECONDS);
+  d.prev(); assert.equal(d.theme().name, "Dragon");
+  d.next(); assert.equal(d.theme().name, "Monster");
+  assert.equal(d.detail(0), "eyes, teeth, horns");
+  d.toggleSeconds(480);
+  assert.deepEqual(d.toGameOptions(), { theme: "Monster", seconds: 480 });
+});
+
+/* ---------- game engine ---------- */
+test("engine: head → send → body → pass → legs → reveal", () => {
+  const g = createGame({ me: "Alex" });
+  g.startGame({ theme: "Robot", seconds: 120 });
+  assert.equal(g.state.secs, 120);
+  assert.equal(g.theme().name, "Robot");
   assert.equal(g.turn().label, "HEAD 1/3");
   assert.equal(g.turn().isFirst, true);
 
   assert.equal(g.submitSegment("seg0"), "send");
-  g.togglePick("Sam"); assert.equal(g.canSend(), false);
-  g.togglePick("Joe"); assert.equal(g.canSend(), true);
-  assert.equal(g.confirmSend(), true);
+  assert.equal(g.confirmSend(["Sam"]), false);                         // needs two
+  assert.equal(g.confirmSend(["Sam", "Joe"]), true);
   assert.deepEqual(g.state.players, ["Alex", "Sam", "Joe"]);
 
   let t = g.advance();
@@ -139,47 +174,76 @@ test("full game: head → send → body → pass → legs → reveal", () => {
 
   assert.equal(g.submitSegment("seg2"), "reveal");
   assert.deepEqual(g.credits(), [{ part: "head", player: "Alex" }, { part: "body", player: "Sam" }, { part: "legs", player: "Joe" }]);
-
   const entry = g.saveDrawing("data:png", "1/1/2026");
   assert.deepEqual(entry, { url: "data:png", date: "1/1/2026", names: "Alex, Sam, Joe" });
-  assert.equal(g.state.past[0], entry);
 });
 
-test("pick order is drawing order; max two; toggling removes", () => {
-  const g = play();
-  g.togglePick("Peter"); g.togglePick("Joe"); g.togglePick("Sam");     // third is ignored
-  assert.deepEqual(g.state.picks, ["Peter", "Joe"]);
-  assert.equal(g.pickIndex("Joe"), 1);
-  g.togglePick("Peter");
-  assert.deepEqual(g.state.picks, ["Joe"]);
-  assert.equal(g.confirmSend(), false);                                // not enough picked
-});
-
-test("addFriend rejects blanks and duplicates, accepts emails", () => {
-  const g = play();
+test("engine: addFriend rejects blanks and duplicates, accepts emails", () => {
+  const g = createGame();
   assert.equal(g.addFriend("  "), null);
   assert.equal(g.addFriend("joe"), null);                              // duplicate of "Joe"
   assert.equal(g.addFriend("kim@example.com"), "Kim");
   assert.deepEqual(g.state.friends, ["Joe", "Sam", "Peter", "Kim"]);
 });
 
-test("toggleSeconds: tap again returns to the default; themes wrap", () => {
-  const g = play();
-  assert.equal(g.state.secs, DEFAULT_SECONDS);
-  assert.equal(g.toggleSeconds(180), 180);
-  assert.equal(g.toggleSeconds(300), 300);
-  assert.equal(g.toggleSeconds(300), DEFAULT_SECONDS);
-  g.prevTheme(); assert.equal(g.theme().name, "Dragon");
-  g.nextTheme(); assert.equal(g.theme().name, "Monster");
-  assert.equal(g.detail(0), "eyes, teeth, horns");
-});
-
-test("startGame resets a previous game but keeps history and friends", () => {
-  const g = play();
+test("engine: startGame resets a previous game but keeps history and friends", () => {
+  const g = createGame();
+  g.startGame({ theme: "Monster", seconds: 90 });
   g.submitSegment("x"); g.saveDrawing("u", "d");
-  g.startGame();
+  g.startGame({ theme: "Alien", seconds: 90 });
   assert.equal(g.state.phase, 0);
   assert.deepEqual(g.state.segs, [null, null, null]);
   assert.equal(g.state.past.length, 1);
   assert.equal(g.state.friends.length, 3);
+  assert.equal(g.theme().name, "Alien");
+});
+
+/* ---------- local repository (the contract the UI relies on) ---------- */
+const fakeImaging = { strip: s => ({ stripOf: s }), stitch: segs => `stitched:${segs.join("+")}` };
+const repoFor = () => createLocalRepository({ imaging: fakeImaging, gameOptions: { me: "Alex" } });
+
+test("local repository satisfies the GameRepository contract", () => {
+  assertRepository(repoFor());
+  assert.throws(() => assertRepository({}), /missing/);
+});
+
+test("local repository: a full game through the contract", async () => {
+  const repo = repoFor();
+  assert.deepEqual(await repo.listFriends(), [{ name: "Joe" }, { name: "Sam" }, { name: "Peter" }]);
+
+  const { gameId } = await repo.createGame({ theme: "Monster", seconds: 180 });
+  let t = await repo.getTurn(gameId);
+  assert.equal(t.part, "head"); assert.equal(t.seconds, 180); assert.equal(t.theme, "Monster");
+  assert.equal(t.strip, null);                                          // first turn has nothing to continue
+
+  assert.deepEqual(await repo.submitSection(gameId, "H"), { next: "send" });
+  await assert.rejects(repo.sendInvites(gameId, [{ name: "Sam" }]), /two friends/);
+  await repo.sendInvites(gameId, [{ name: "Sam" }, { name: "Joe" }]);
+
+  t = await repo.getTurn(gameId);
+  assert.equal(t.part, "body"); assert.equal(t.player, "Sam"); assert.equal(t.previous, "Alex");
+  assert.deepEqual(t.strip, { stripOf: "H" });                           // only the strip, never the section itself
+  assert.equal("section" in t || "segment" in t, false);
+
+  assert.deepEqual(await repo.submitSection(gameId, "B"), { next: "pass" });
+  t = await repo.getTurn(gameId);
+  assert.equal(t.part, "legs"); assert.equal(t.player, "Joe"); assert.deepEqual(t.strip, { stripOf: "B" });
+
+  await assert.rejects(repo.getReveal(gameId), /isn't finished/);        // not before the end
+  assert.deepEqual(await repo.submitSection(gameId, "L"), { next: "reveal" });
+  const rev = await repo.getReveal(gameId);
+  assert.equal(rev.url, "stitched:H+B+L");
+  assert.deepEqual(rev.credits.map(c => c.player), ["Alex", "Sam", "Joe"]);
+
+  const mine = await repo.listMyGames();
+  assert.equal(mine.length, 1);
+  assert.deepEqual({ url: mine[0].url, names: mine[0].names, status: mine[0].status }, { url: "stitched:H+B+L", names: "Alex, Sam, Joe", status: "complete" });
+});
+
+test("local repository: addFriend and stale game ids", async () => {
+  const repo = repoFor();
+  assert.deepEqual(await repo.addFriend("kim@example.com"), { name: "Kim" });
+  assert.equal(await repo.addFriend("kim"), null);
+  assert.equal((await repo.listFriends()).length, 4);
+  await assert.rejects(repo.getTurn("nope"), /Unknown game/);
 });

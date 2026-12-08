@@ -1,16 +1,16 @@
 import { $, $$, selectOne } from "../dom.js";
 import { PAD, PALETTE } from "../../core/config.js";
-import { bottomStrip } from "../../core/geometry.js";
 import { createCountdown, formatTime, isLowTime, timeFraction } from "../../core/timer.js";
 import { createPad } from "../canvas/pad.js";
 import { sizeCanvas, copyCanvas, DPR } from "../canvas/render.js";
+import { drawStrip } from "../canvas/imaging.js";
 import { themeArt, themeTitle } from "../theme-art.js";
 
-export function initDraw({ game, router }) {
+export function initDraw({ repo, session, router }) {
   const cv = $("#drawCv"), hcv = $("#hintCv"), hctx = hcv.getContext("2d");
   const tool = { name: "pen", size: 1, cap: "butt", color: PALETTE[0] };
   const pad = createPad(cv, tool);
-  let countdown = null;
+  let countdown = null, seconds = 0;
 
   /* ---- toolbar ---- */
   const selectTool = name => { tool.name = name; $$("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === name)); };
@@ -40,21 +40,21 @@ export function initDraw({ game, router }) {
     el.textContent = formatTime(left);
     el.classList.toggle("low", isLowTime(left));
     $("#tbar").classList.toggle("low", isLowTime(left));
-    $("#tfill").style.transform = `scaleX(${timeFraction(left, game.state.secs)})`;
+    $("#tfill").style.transform = `scaleX(${timeFraction(left, seconds)})`;
   };
 
   /* ---- finishing a turn ---- */
-  function finish() {
+  async function finish() {
     countdown?.stop();
-    const next = game.submitSegment(copyCanvas(cv));
-    if (next === "pass") game.advance();
+    const { next } = await repo.submitSection(session.gameId, copyCanvas(cv));
     router.go({ send: "s-send", pass: "s-pass", reveal: "s-reveal" }[next]);
   }
   $("#drDone").onclick = finish;
 
   /* ---- entering the screen: set up this turn ---- */
-  function start() {
-    const t = game.turn(), name = game.theme().name;
+  async function start() {
+    const t = await repo.getTurn(session.gameId), name = t.theme;
+    seconds = t.seconds;
     [cv, hcv].forEach(c => sizeCanvas(c, PAD.W, PAD.H, DPR));
     pad.reset(); buildColors(); selectTool("pen");
 
@@ -68,11 +68,10 @@ export function initDraw({ game, router }) {
 
     hctx.clearRect(0, 0, PAD.W, PAD.H);
     if (!t.isFirst) {          // carry-over strip: bottom of the previous section, shown faded at the top
-      const s = bottomStrip(1);
-      hctx.drawImage(game.previousSegment(), 0, s.y * DPR, s.w * DPR, s.h * DPR, 0, 0, s.w, s.h);
+      drawStrip(hctx, t.strip, 1, PAD.W, PAD.HINT);
     }
     countdown?.stop();
-    countdown = createCountdown(game.state.secs, { onTick: tick, onDone: finish });
+    countdown = createCountdown(seconds, { onTick: tick, onDone: finish });
   }
 
   router.register("s-draw", { onEnter: start, onLeave: () => countdown?.stop() });

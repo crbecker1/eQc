@@ -3,17 +3,19 @@ import { normalizeFriendName } from "./friends.js";
 import { formatDate } from "./gallery.js";
 
 /**
- * The game's business logic: themes, timing choice, friends, turn order and history.
- * Pure state + rules — it never touches the DOM or canvas. Drawn sections are stored as
- * opaque `segment` handles supplied by the UI (in the browser they are canvases).
+ * The game rules for ONE device playing all three turns (pass-the-iPad): turn order,
+ * who draws what, friends and history. Pure state — it never touches the DOM or canvas.
+ * Drawn sections are opaque `segment` handles supplied by the caller.
+ *
+ * The UI does not use this directly; it goes through a GameRepository
+ * (see repository.js). data/local-repository.js wraps this engine.
  */
 export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", "Peter"] } = {}) {
   const state = {
     theme: 0,                       // index into themes
     secs: DEFAULT_SECONDS,          // drawing time per section
     friends: [...friends],
-    picks: [],                      // chosen friends, in drawing order
-    players: [],                    // [me, ...picks] once sent
+    players: [],                    // [me, ...picks] once the head is sent
     phase: 0,                       // 0 head · 1 body · 2 legs
     segs: [null, null, null],       // finished sections (opaque handles)
     past: [],                       // finished drawings { url, date, names }
@@ -22,21 +24,17 @@ export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", 
   const api = {
     state,
     me,
-
-    /* ---- themes & timing ---- */
     theme: () => themes[state.theme],
-    themes,
-    nextTheme() { state.theme = (state.theme + 1) % themes.length; },
-    prevTheme() { state.theme = (state.theme + themes.length - 1) % themes.length; },
-    /** Pick a drawing time; picking the selected one again returns to the default. */
-    toggleSeconds(s) { state.secs = state.secs === s ? DEFAULT_SECONDS : s; return state.secs; },
-    /** The part-specific detail after the dash, e.g. "eyes, teeth, horns". */
-    detail: i => (themes[state.theme].lines[i].split(" — ")[1] || ""),
 
-    /* ---- starting ---- */
-    startGame() { state.phase = 0; state.segs = [null, null, null]; state.picks = []; state.players = [me]; },
+    /** Begin a new game with the given theme (name) and per-section seconds. */
+    startGame({ theme, seconds = DEFAULT_SECONDS } = {}) {
+      const i = themes.findIndex(t => t.name === theme);
+      state.theme = i >= 0 ? i : 0;
+      state.secs = seconds;
+      state.phase = 0; state.segs = [null, null, null]; state.players = [me];
+    },
 
-    /* ---- the current turn ---- */
+    /** The current turn. */
     turn() {
       const ph = state.phase;
       return {
@@ -66,17 +64,12 @@ export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", 
       state.friends.push(name);
       return name;
     },
-    /** Select/deselect a friend; at most PICKS_REQUIRED, order = drawing order. */
-    togglePick(name) {
-      const i = state.picks.indexOf(name);
-      if (i >= 0) state.picks.splice(i, 1);
-      else if (state.picks.length < PICKS_REQUIRED) state.picks.push(name);
+    /** Lock in the chain: me → picks[0] → picks[1]. Returns false unless exactly PICKS_REQUIRED friends are given. */
+    confirmSend(picks) {
+      if (picks.length !== PICKS_REQUIRED) return false;
+      state.players = [me, ...picks];
+      return true;
     },
-    pickIndex: name => state.picks.indexOf(name),
-    canSend: () => state.picks.length === PICKS_REQUIRED,
-    /** Lock in the chain: me → pick #1 → pick #2. */
-    confirmSend() { if (!api.canSend()) return false; state.players = [me, ...state.picks]; return true; },
-    resetPicks() { state.picks = []; },
 
     /* ---- finishing ---- */
     credits: () => PARTS.map((p, i) => ({ part: p, player: state.players[i] })),
