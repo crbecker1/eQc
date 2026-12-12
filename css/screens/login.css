@@ -1,6 +1,6 @@
 /* login */
-#s-login{padding-top:110px;gap:0;text-align:center}
-#s-login .logo{--k:2.55}
+#s-login{padding-top:50px;gap:0;text-align:center}
+#s-login .logo{--k:1.93}
 #s-login .tagline{margin-top:34px}
 .lcard{width:382px;margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 1px 3px #0001,0 1px 2px #0001;text-align:left}
 .lcard h2{font-size:20px;font-weight:500;text-align:center}

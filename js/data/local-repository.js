@@ -40,6 +40,7 @@ export function createLocalRepository({ imaging, gameOptions } = {}) {
         ...t,
         theme: game.theme().name,
         seconds: game.state.secs,
+        sentOn: game.state.sentOn,
         strip: t.isFirst ? null : imaging.strip(game.previousSegment()),
       };
     },
@@ -68,7 +69,13 @@ export function createLocalRepository({ imaging, gameOptions } = {}) {
     },
 
     async listMyGames() {
-      return game.state.past.map(p => ({ gameId: undefined, url: p.url, date: p.date, names: p.names, status: "complete" }));
+      const done = game.state.past.map(p => ({ gameId: undefined, url: p.url, date: p.date, names: p.names, status: "complete" }));
+      // A game that has been sent but isn't finished yet waits in the list for the drawing to come back.
+      const { sentOn, players, phase } = game.state;
+      if (currentId && sentOn && !finals.has(currentId)) {
+        done.unshift({ gameId: currentId, url: null, date: sentOn, sentTo: players.slice(1).join(", "), waitingOn: players[phase], names: players.join(", "), status: "drawing" });
+      }
+      return done;
     },
   };
   return assertRepository(repo);

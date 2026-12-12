@@ -13,5 +13,6 @@
 .times{display:flex;gap:24px}
 .times .pill{width:101px;padding:0}
 .dots{display:flex;gap:12px;flex:none}
-.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}
-.dots i.on{background:var(--ink)}
+.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);background:var(--c,transparent);transition:transform .15s}
+.dots i.on{transform:scale(1.5)}
+.tcard h2::after{content:"";display:block;width:96px;height:8px;border-radius:4px;background:var(--theme,var(--accent));margin:14px auto 0}

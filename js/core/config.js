@@ -40,10 +40,13 @@ export const WIDTH = { pen: [2, 5], marker: [8, 16], brush: [14, 28], eraser: [2
 /** Seconds after the last Apple Pencil contact during which finger touches are ignored (palm rejection). */
 export const PALM_REJECT_MS = 4000;
 
+/** Themes in ROYGBIV order; `color` is the category colour used for the artwork and the carousel dots. */
 export const THEMES = [
-  { name: "Monster", lines: ["a monster head — eyes, teeth, horns", "a monster body — claws, fur, spikes", "monster legs — hooves, tentacles, feet"] },
-  { name: "Robot",   lines: ["a robot head — antenna, dials, a screen face", "a robot body — buttons, pipes, arms", "robot legs — wheels, springs, treads"] },
-  { name: "Alien",   lines: ["an alien head — too many eyes, a glowing dome", "an alien body — gills, extra arms, slime", "alien legs — tentacles, hover jets, claws"] },
-  { name: "Pirate",  lines: ["a pirate head — hat, eye patch, beard", "a pirate body — hook hand, sash, parrot", "pirate legs — peg leg, boots, a barrel"] },
-  { name: "Dragon",  lines: ["a dragon head — horns, nostrils, a flame", "a dragon body — wings, scales, a belly", "dragon legs — talons and a spiky tail"] },
+  { name: "Monster",   color: "#e5322d", lines: ["a monster head — eyes, teeth, horns", "a monster body — claws, fur, spikes", "monster legs — hooves, tentacles, feet"] },
+  { name: "Pirate",    color: "#ff8a1f", lines: ["a pirate head — hat, eye patch, beard", "a pirate body — hook hand, sash, parrot", "pirate legs — peg leg, boots, a barrel"] },
+  { name: "Submarine", color: "#ffd21f", lines: ["a submarine front — periscope, portholes, a bow", "a submarine middle — hatches, pipes, a crew", "submarine bottom — propeller, fins, a hull"] },
+  { name: "Alien",     color: "#3fae49", lines: ["an alien head — too many eyes, a glowing dome", "an alien body — gills, extra arms, slime", "alien legs — tentacles, hover jets, claws"] },
+  { name: "Robot",     color: "#2a7de1", lines: ["a robot head — antenna, dials, a screen face", "a robot body — buttons, pipes, arms", "robot legs — wheels, springs, treads"] },
+  { name: "Airplane",  color: "#4b3fb8", lines: ["an airplane nose — cockpit, propeller, a grin", "an airplane body — wings, windows, engines", "airplane tail — fins, wheels, jet trails"] },
+  { name: "Dragon",    color: "#8e44c9", lines: ["a dragon head — horns, nostrils, a flame", "a dragon body — wings, scales, a belly", "dragon legs — talons and a spiky tail"] },
 ];

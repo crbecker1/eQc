@@ -1,3 +1,5 @@
 .egrid{display:grid;grid-template-columns:repeat(4,177px);gap:16px 20px;width:100%;justify-content:space-between;flex:1;min-height:0;overflow-y:auto;align-content:start}
 .ecard{display:flex;flex-direction:column;gap:4px;font-weight:300;font-size:14px;line-height:20px;text-align:left}
 .ecard .fr{height:226px;background:#fff center/contain no-repeat;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.ecard.waiting .fr{display:flex;align-items:center;justify-content:center;background:var(--card);border-style:dashed;box-shadow:none;text-align:center;font-family:var(--hand);font-size:22px;line-height:28px;font-weight:400;color:var(--accent)}
+.ecard.waiting span:first-child{font-weight:600}

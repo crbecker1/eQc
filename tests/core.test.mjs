@@ -11,7 +11,7 @@ import { formatTime, isLowTime, timeFraction, createCountdown } from "../js/core
 import { StrokeHistory, createStroke, strokeWidth, shouldRejectTouch, toPadPoint, pressureWidth } from "../js/core/drawing.js";
 import { stitchLayout, bottomStrip } from "../js/core/geometry.js";
 import { buildGallery, realEntries } from "../js/core/gallery.js";
-import { DEFAULT_SECONDS, PAD } from "../js/core/config.js";
+import { DEFAULT_SECONDS, PAD, THEMES } from "../js/core/config.js";
 
 /* ---------- friends ---------- */
 test("normalizeFriendName: trims, capitalises, truncates, strips email domain", () => {
@@ -150,6 +150,13 @@ test("draft: tap a time again returns to the default; themes wrap", () => {
   assert.deepEqual(d.toGameOptions(), { theme: "Monster", seconds: 480 });
 });
 
+test("themes: ROYGBIV order, one distinct colour each", () => {
+  assert.deepEqual(THEMES.map(t => t.name), ["Monster", "Pirate", "Submarine", "Alien", "Robot", "Airplane", "Dragon"]);
+  assert.deepEqual(THEMES.map(t => t.color), ["#e5322d", "#ff8a1f", "#ffd21f", "#3fae49", "#2a7de1", "#4b3fb8", "#8e44c9"]);
+  assert.equal(new Set(THEMES.map(t => t.color)).size, THEMES.length);
+  for (const t of THEMES) assert.equal(t.lines.length, 3);
+});
+
 /* ---------- game engine ---------- */
 test("engine: head → send → body → pass → legs → reveal", () => {
   const g = createGame({ me: "Alex" });
@@ -218,10 +225,16 @@ test("local repository: a full game through the contract", async () => {
 
   assert.deepEqual(await repo.submitSection(gameId, "H"), { next: "send" });
   await assert.rejects(repo.sendInvites(gameId, [{ name: "Sam" }]), /two friends/);
+  assert.deepEqual(await repo.listMyGames(), []);                         // nothing waiting before it's sent
   await repo.sendInvites(gameId, [{ name: "Sam" }, { name: "Joe" }]);
 
+  const waiting = await repo.listMyGames();                               // sent, not finished: a waiting entry with the sent date
+  assert.equal(waiting.length, 1);
+  assert.deepEqual({ url: waiting[0].url, status: waiting[0].status, sentTo: waiting[0].sentTo, waitingOn: waiting[0].waitingOn }, { url: null, status: "drawing", sentTo: "Sam, Joe", waitingOn: "Sam" });
+  assert.match(waiting[0].date, /^\d{1,2}\/\d{1,2}\/\d{4}$/);
+
   t = await repo.getTurn(gameId);
-  assert.equal(t.part, "body"); assert.equal(t.player, "Sam"); assert.equal(t.previous, "Alex");
+  assert.equal(t.part, "body"); assert.equal(t.player, "Sam"); assert.equal(t.previous, "Alex"); assert.equal(t.sentOn, waiting[0].date);
   assert.deepEqual(t.strip, { stripOf: "H" });                           // only the strip, never the section itself
   assert.equal("section" in t || "segment" in t, false);
 

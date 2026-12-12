@@ -18,6 +18,7 @@ export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", 
     players: [],                    // [me, ...picks] once the head is sent
     phase: 0,                       // 0 head · 1 body · 2 legs
     segs: [null, null, null],       // finished sections (opaque handles)
+    sentOn: null,                   // date the head was sent to friends (null until then)
     past: [],                       // finished drawings { url, date, names }
   };
 
@@ -31,7 +32,7 @@ export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", 
       const i = themes.findIndex(t => t.name === theme);
       state.theme = i >= 0 ? i : 0;
       state.secs = seconds;
-      state.phase = 0; state.segs = [null, null, null]; state.players = [me];
+      state.phase = 0; state.segs = [null, null, null]; state.players = [me]; state.sentOn = null;
     },
 
     /** The current turn. */
@@ -68,6 +69,7 @@ export function createGame({ me = ME, themes = THEMES, friends = ["Joe", "Sam", 
     confirmSend(picks) {
       if (picks.length !== PICKS_REQUIRED) return false;
       state.players = [me, ...picks];
+      state.sentOn = formatDate();
       return true;
     },
 
