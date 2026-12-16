@@ -62,6 +62,11 @@ export function createLocalRepository({ imaging, gameOptions } = {}) {
       game.advance();                                      // head → body
     },
 
+    async quitGame(gameId) {
+      guard(gameId);
+      currentId = null;                                    // drops the waiting entry; the next createGame resets the engine
+    },
+
     async getReveal(gameId) {
       const f = finals.get(gameId);
       if (!f) throw new Error("This drawing isn't finished yet");

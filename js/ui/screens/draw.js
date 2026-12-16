@@ -54,6 +54,15 @@ export function initDraw({ repo, session, router }) {
   }
   $("#drDone").onclick = finish;
 
+  /* ---- abandoning the game ---- */
+  $("#drQuit").onclick = async () => {
+    if (!confirm("Quit this drawing? The whole game will be discarded.")) return;
+    countdown?.stop();
+    await repo.quitGame(session.gameId);
+    session.gameId = null;
+    router.go("s-theme");
+  };
+
   /* ---- entering the screen: set up this turn ---- */
   async function start() {
     const t = await repo.getTurn(session.gameId), name = t.theme;

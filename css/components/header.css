@@ -3,8 +3,11 @@
 .menu .ic{width:40px;height:40px}
 
 /* header used on menu-reachable screens */
-.hdr{display:flex;width:100%;align-items:center;justify-content:space-between;flex:none}
-.hdr .ttl{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:36px;line-height:40px;white-space:nowrap}
+/* equal side columns keep the title centred whatever the logo and menu widths are */
+.hdr{display:grid;grid-template-columns:1fr auto 1fr;width:100%;align-items:center;column-gap:12px;flex:none}
+.hdr > .logo{justify-self:start}
+.hdr > :last-child{justify-self:end}
+.hdr .ttl{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:36px;line-height:40px;white-space:nowrap}
 .hdr .ttl .ic{width:46px;height:46px}
 .hdr .ttl.slab{font-family:var(--slab);font-weight:600;font-size:40px}
 .hdr .ghost{width:40px;height:40px;flex:none}

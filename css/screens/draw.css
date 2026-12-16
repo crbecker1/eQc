@@ -2,6 +2,10 @@
 #s-draw{padding-top:36px;padding-bottom:36px;gap:14px}
 .barrow{width:100%;display:flex;align-items:center;gap:14px;flex:none}
 .barrow .tbar{flex:1;width:auto}
+/* deliberately quiet so it isn't tapped by habit; padding keeps a usable touch target */
+.quit{display:flex;align-items:center;gap:3px;flex:none;border:0;background:none;padding:10px 4px;margin:-10px -4px;cursor:pointer;
+  font-family:var(--sans);font-size:14px;line-height:20px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.quit .ic{width:14px;height:14px;transform:scaleX(-1)}
 /* time runs out from left to right: the remaining fill stays pinned to the right end */
 #s-draw .tbar i{transform-origin:right}
 /* equal side columns keep the title centred whatever the logo and DONE widths are */

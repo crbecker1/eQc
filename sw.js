@@ -6,7 +6,7 @@
  *  - Bump VERSION to force every installed copy to drop its old cache.
  *  - PRECACHE must list every file under css/, html/, js/ (tests/pwa.test.mjs checks this).
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `eqc-${VERSION}`;
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 

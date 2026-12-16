@@ -34,11 +34,12 @@
  * @property {(gameId:string) => Promise<Turn>} getTurn                 the turn that is currently being played
  * @property {(gameId:string, section:*) => Promise<{next:"send"|"pass"|"reveal"}>} submitSection
  * @property {(gameId:string, invites:Friend[]) => Promise<void>} sendInvites   exactly PICKS_REQUIRED, in drawing order
+ * @property {(gameId:string) => Promise<void>} quitGame               abandon an unfinished game; it leaves listMyGames
  * @property {(gameId:string) => Promise<Reveal>} getReveal             only once the game is complete
  * @property {() => Promise<GameSummary[]>} listMyGames                 newest first
  */
 
-export const REPOSITORY_METHODS = ["listFriends", "addFriend", "createGame", "getTurn", "submitSection", "sendInvites", "getReveal", "listMyGames"];
+export const REPOSITORY_METHODS = ["listFriends", "addFriend", "createGame", "getTurn", "submitSection", "sendInvites", "quitGame", "getReveal", "listMyGames"];
 
 /** Throws if `repo` is missing part of the contract. Cheap guard for new implementations. */
 export function assertRepository(repo) {

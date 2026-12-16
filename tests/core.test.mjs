@@ -253,6 +253,16 @@ test("local repository: a full game through the contract", async () => {
   assert.deepEqual({ url: mine[0].url, names: mine[0].names, status: mine[0].status }, { url: "stitched:H+B+L", names: "Alex, Sam, Joe", status: "complete" });
 });
 
+test("local repository: quitting drops the game, including its waiting entry", async () => {
+  const repo = repoFor();
+  const { gameId } = await repo.createGame({ theme: "Monster", seconds: 180 });
+  await repo.submitSection(gameId, "H");
+  await repo.sendInvites(gameId, [{ name: "Sam" }, { name: "Joe" }]);
+  await repo.quitGame(gameId);
+  assert.deepEqual(await repo.listMyGames(), []);
+  await assert.rejects(repo.getTurn(gameId), /Unknown game/);
+});
+
 test("local repository: addFriend and stale game ids", async () => {
   const repo = repoFor();
   assert.deepEqual(await repo.addFriend("kim@example.com"), { name: "Kim" });

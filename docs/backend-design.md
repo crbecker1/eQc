@@ -135,6 +135,7 @@ Email content: a short "Alex sent you a eQc — draw the body" with the link and
  * @property {(gameId:string, invites:{name:string,email:string}[]) => Promise<void>} sendInvites
  * @property {(token:string) => Promise<{gameId:string, phase:number, theme:string, seconds:number, from:string}>} claimInvite
  * @property {(gameId:string) => Promise<{stripUrl:string, from:string, part:string}>} getTurn
+ * @property {(gameId:string) => Promise<void>} quitGame
  * @property {(gameId:string) => Promise<{url:string, credits:{part:string,player:string}[]}>} getReveal
  * @property {() => Promise<GameSummary[]>} listMyGames
  * @property {() => Promise<Friend[]>} listFriends
