@@ -1,6 +1,15 @@
 /* draw */
 #s-draw{padding-top:36px;padding-bottom:36px;gap:14px}
-.timer{font-family:var(--hand);font-size:38px;font-weight:700;min-width:100px;text-align:center}
+.barrow{width:100%;display:flex;align-items:center;gap:14px;flex:none}
+.barrow .tbar{flex:1;width:auto}
+/* time runs out from left to right: the remaining fill stays pinned to the right end */
+#s-draw .tbar i{transform-origin:right}
+/* equal side columns keep the title centred whatever the logo and DONE widths are */
+#s-draw .topbar{display:grid;grid-template-columns:1fr auto 1fr}
+#s-draw .topbar .logo{justify-self:start}
+#drDone{justify-self:end}
+.drtitle{margin:0;font-family:var(--slab);font-weight:700;font-size:40px;line-height:48px;white-space:nowrap}
+.timer{font-family:var(--hand);font-style:italic;font-size:28px;line-height:32px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;min-width:76px;flex:none}
 .timer.low{color:#d6232a}
 .brief{display:flex;align-items:center;gap:40px;width:742px;min-height:120px;flex:none}
 .brief .th{display:flex;align-items:center;flex:none}

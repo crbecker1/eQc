@@ -9,3 +9,6 @@
 .logo:not(.stack) img{width:60px;max-width:none}
 .logo.stack{flex-direction:column;gap:0}
 .logo.stack img{margin-bottom:calc(-8px*var(--k))}
+/* header variant with the wordmark beside the mark */
+.logo.word{--k:.82}
+.logo:not(.stack).word .wm{display:flex;width:auto}

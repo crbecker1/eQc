@@ -5,6 +5,9 @@ import { createPad } from "../canvas/pad.js";
 import { sizeCanvas, copyCanvas, DPR } from "../canvas/render.js";
 import { drawStrip } from "../canvas/imaging.js";
 import { themeArt, themeTitle } from "../theme-art.js";
+import { toolCursor } from "../icons.js";
+
+const TITLES = { head: "Head", body: "Body", legs: "Feet" };
 
 export function initDraw({ repo, session, router }) {
   const cv = $("#drawCv"), hcv = $("#hintCv"), hctx = hcv.getContext("2d");
@@ -13,7 +16,7 @@ export function initDraw({ repo, session, router }) {
   let countdown = null, seconds = 0;
 
   /* ---- toolbar ---- */
-  const selectTool = name => { tool.name = name; $$("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === name)); };
+  const selectTool = name => { tool.name = name; cv.style.cursor = toolCursor(name); $$("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === name)); };
   $$("[data-tool]").forEach(b => b.onclick = () => selectTool(b.dataset.tool));
   $$("[data-size]").forEach(b => b.onclick = () => { tool.size = +b.dataset.size; selectOne($$("[data-size]"), b); });
   $$("[data-cap]").forEach(b => b.onclick = () => { tool.cap = b.dataset.cap; selectOne($$("[data-cap]"), b); });
@@ -58,7 +61,7 @@ export function initDraw({ repo, session, router }) {
     [cv, hcv].forEach(c => sizeCanvas(c, PAD.W, PAD.H, DPR));
     pad.reset(); buildColors(); selectTool("pen");
 
-    $("#drPhase").textContent = t.label;
+    $("#drPhase").textContent = `${TITLES[t.part]} ${t.number}/3`;
     $("#drArt").innerHTML = themeArt(name); $("#drThName").innerHTML = themeTitle(name);
     $("#drPrompt").innerHTML = `${t.player}, draw ${t.line}.` +
       (t.isLast ? `<br>Finish the creature — this is the last piece.` : `<br>Let some lines run to the dashed edge so the next player can continue.`);

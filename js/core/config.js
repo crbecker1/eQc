@@ -10,7 +10,7 @@ export const ME = "Alex";
 export const PAD = { W: 760, H: 500, HINT: 56 };
 
 /** Figma's draw screen shows 1:30 until a time is picked on the theme card. */
-export const DEFAULT_SECONDS = 90;
+export const DEFAULT_SECONDS = 180;
 
 /** The three turns of a game, in order. */
 export const PARTS = ["head", "body", "legs"];
