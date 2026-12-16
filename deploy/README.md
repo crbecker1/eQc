@@ -25,4 +25,3 @@ Copy `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `html/`, `js/` and `
 
 - Nothing here stores data; there is no backend yet (see `docs/backend-design.md`). Hosting is only the static app.
 - Fonts still load from Google Fonts. To avoid third-party requests, bundle the four font families locally and update the `<link>` in `index.html` and the `FONT_HOSTS` list in `sw.js`.
-- GitHub Pages deploy (`.github/workflows/pages.yml`) is independent; delete that file if you don't want it.

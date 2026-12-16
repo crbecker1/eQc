@@ -29,11 +29,11 @@ npm test
 
 The app is an installable web app (PWA): `manifest.webmanifest`, the home-screen icons in `assets/icons/`, the iOS meta tags in `index.html`, and `sw.js` (offline cache; Google Fonts are cached after their first load).
 
-**Hosting (GitHub Pages).** `.github/workflows/pages.yml` runs `npm test` and publishes the site on every push to `main`. One-time setup in the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then at `https://<user>.github.io/eQc/` (all URLs are relative, so the sub-path works).
+**Hosting.** The site is static files, hosted on your own web server over HTTPS. See [`deploy/README.md`](deploy/README.md). All URLs are relative, so a sub-path such as `/eqc/` works.
 
 **Installing.** On the iPad open the URL in **Safari → Share → Add to Home Screen**. It then launches full-screen with its own icon. (The Pencil works in Safari too; installing just removes the browser chrome.)
 
-**Updating.** Push to `main`; installed copies show the new version on the next launch after the one that fetched it. Bump `VERSION` in `sw.js` to force old caches to be dropped, and add any new `css/`, `html/` or `js/` file to its `PRECACHE` list (a test fails if you forget). The service worker is skipped on `localhost` so development always sees fresh files; add `?sw` to the URL to test it.
+**Updating.** Run `npm test`, then upload the changed files; installed copies show the new version on the next launch after the one that fetched it. Bump `VERSION` in `sw.js` to force old caches to be dropped, and add any new `css/`, `html/` or `js/` file to its `PRECACHE` list (a test fails if you forget). The service worker is skipped on `localhost` so development always sees fresh files; add `?sw` to the URL to test it.
 
 ## Project structure
 
@@ -72,7 +72,7 @@ js/
     screens/*.js        One module per screen: reads state from `game`, renders, handles clicks
 manifest.webmanifest  Install metadata (name, icons, standalone display)
 sw.js                 Service worker (offline cache)
-.github/workflows/    GitHub Pages deploy
+deploy/               Self-hosting notes, Caddy and Docker files
 assets/               SVG artwork exported from Figma (logo, monster, icons) and app icons (assets/icons/)
 tests/                Node unit tests for js/core
 docs/                 Design notes (backend-design.md: planned remote multiplayer)

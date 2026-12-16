@@ -43,7 +43,7 @@ test("index.html has the iOS home-screen tags", () => {
   assert.ok(existsSync(join(root, "assets/icons/icon-180.png")));
 });
 
-test("all URLs are relative, so the app works under a GitHub Pages sub-path (/eQc/)", () => {
+test("all URLs are relative, so the app works under a sub-path (e.g. /eqc/)", () => {
   const code = [...["html", "js"].flatMap(walk), "index.html", "manifest.webmanifest"].map(read).join("\n");
   assert.doesNotMatch(code, /(?:src|href|fetch\()\s*=?\s*["'`]\/[^/]/);
 });
